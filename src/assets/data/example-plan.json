@@ -1293,19 +1293,70 @@
       "unit": "g"
     },
     {
-      "id": "milk-pro",
-      "name": "Bufino Milk Pro al cacao (bevanda proteica)",
+      "id": "budino-proteico",
+      "name": "Budino proteico al cacao (Milk Pro)",
       "unit": "pz",
       "tags": [
         "latticini"
       ],
       "nutrition": {
-        "kcal": 170,
-        "p": 22,
-        "c": 16,
-        "f": 2,
-        "sugar": 14
+        "kcal": 160,
+        "p": 20,
+        "c": 15,
+        "f": 3,
+        "sugar": 10
       }
+    },
+    {
+      "id": "finocchi",
+      "name": "Finocchi",
+      "unit": "g",
+      "tags": [
+        "verdura"
+      ]
+    },
+    {
+      "id": "bieta",
+      "name": "Bieta",
+      "unit": "g",
+      "tags": [
+        "verdura"
+      ]
+    },
+    {
+      "id": "scarola",
+      "name": "Scarola",
+      "unit": "g",
+      "tags": [
+        "verdura"
+      ]
+    },
+    {
+      "id": "polpo",
+      "name": "Polpo",
+      "unit": "g",
+      "tags": [
+        "pesce"
+      ]
+    },
+    {
+      "id": "seppia",
+      "name": "Seppie",
+      "unit": "g",
+      "tags": [
+        "pesce"
+      ]
+    },
+    {
+      "id": "hamburger-pollo",
+      "name": "Hamburger di pollo o tacchino",
+      "unit": "g"
+    },
+    {
+      "id": "tisana-finocchio",
+      "name": "Tisana al finocchio",
+      "unit": "pz",
+      "untracked": true
     }
   ],
   "meals": [
@@ -2136,6 +2187,10 @@
         {
           "food": "olio",
           "qty": 10
+        },
+        {
+          "food": "pane",
+          "qty": 80
         }
       ]
     },
@@ -2161,6 +2216,10 @@
         {
           "food": "olio",
           "qty": 10
+        },
+        {
+          "food": "pane",
+          "qty": 80
         }
       ]
     },
@@ -2186,6 +2245,10 @@
         {
           "food": "olio",
           "qty": 10
+        },
+        {
+          "food": "pane",
+          "qty": 80
         }
       ]
     },
@@ -2312,71 +2375,27 @@
       ]
     },
     {
-      "id": "col-avena-yogurt",
+      "id": "col-porridge",
       "slots": [
         "colazione"
       ],
-      "title": "Porridge d'avena con yogurt greco e frutti di bosco",
+      "title": "Porridge d'avena con latte e frutti di bosco",
       "portions": [
+        {
+          "food": "latte",
+          "qty": 250
+        },
         {
           "food": "fiocchi-avena",
           "qty": 60
         },
         {
-          "food": "latte",
-          "qty": 200
-        },
-        {
-          "food": "yogurt-greco",
-          "qty": 100
-        },
-        {
           "food": "frutti-bosco",
           "qty": 80
-        }
-      ],
-      "extra": true
-    },
-    {
-      "id": "col-yogurt-muesli",
-      "slots": [
-        "colazione"
-      ],
-      "title": "Yogurt greco, muesli e banana",
-      "portions": [
-        {
-          "food": "yogurt-greco",
-          "qty": 200
         },
         {
-          "food": "muesli",
-          "qty": 50
-        },
-        {
-          "food": "banana",
-          "qty": 120
-        }
-      ],
-      "extra": true
-    },
-    {
-      "id": "col-pane-uova",
-      "slots": [
-        "colazione"
-      ],
-      "title": "Toast integrale con uova strapazzate e frutta",
-      "portions": [
-        {
-          "food": "pane-integrale",
-          "qty": 80
-        },
-        {
-          "food": "uova",
-          "qty": 2
-        },
-        {
-          "food": "frutta",
-          "qty": 150
+          "food": "miele",
+          "qty": 10
         }
       ],
       "extra": true
@@ -2425,28 +2444,6 @@
         {
           "food": "banana",
           "qty": 120
-        }
-      ],
-      "extra": true
-    },
-    {
-      "id": "col-pane-bresaola",
-      "slots": [
-        "colazione"
-      ],
-      "title": "Pane integrale, bresaola e frutta",
-      "portions": [
-        {
-          "food": "pane-integrale",
-          "qty": 80
-        },
-        {
-          "food": "bresaola",
-          "qty": 50
-        },
-        {
-          "food": "frutta",
-          "qty": 150
         }
       ],
       "extra": true
@@ -2692,8 +2689,7 @@
     {
       "id": "pr-riso-pollo-fagiolini",
       "slots": [
-        "pranzo",
-        "cena"
+        "pranzo"
       ],
       "title": "Riso basmati, pollo e fagiolini",
       "portions": [
@@ -2738,88 +2734,6 @@
         {
           "food": "olio",
           "qty": 10
-        }
-      ],
-      "extra": true
-    },
-    {
-      "id": "pr-farro-tonno",
-      "slots": [
-        "pranzo"
-      ],
-      "title": "Insalata di farro, tonno, pomodori e peperoni",
-      "portions": [
-        {
-          "food": "farro",
-          "qty": 90
-        },
-        {
-          "food": "tonno",
-          "qty": 80
-        },
-        {
-          "food": "pomodori",
-          "qty": 150
-        },
-        {
-          "food": "peperoni",
-          "qty": 100
-        },
-        {
-          "food": "olio",
-          "qty": 10
-        }
-      ],
-      "extra": true
-    },
-    {
-      "id": "pr-cous-cous-ceci",
-      "slots": [
-        "pranzo"
-      ],
-      "title": "Cous cous con ceci e peperoni",
-      "portions": [
-        {
-          "food": "cous-cous",
-          "qty": 90
-        },
-        {
-          "food": "ceci",
-          "qty": 120
-        },
-        {
-          "food": "peperoni",
-          "qty": 150
-        },
-        {
-          "food": "olio",
-          "qty": 10
-        }
-      ],
-      "extra": true
-    },
-    {
-      "id": "pr-gnocchi-pomodoro",
-      "slots": [
-        "pranzo"
-      ],
-      "title": "Gnocchi al pomodoro e parmigiano",
-      "portions": [
-        {
-          "food": "gnocchi",
-          "qty": 300
-        },
-        {
-          "food": "passata",
-          "qty": 100
-        },
-        {
-          "food": "parmigiano",
-          "qty": 20
-        },
-        {
-          "food": "olio",
-          "qty": 5
         }
       ],
       "extra": true
@@ -2899,37 +2813,6 @@
       "extra": true
     },
     {
-      "id": "pr-bowl-tofu",
-      "slots": [
-        "pranzo",
-        "cena"
-      ],
-      "title": "Bowl di riso, tofu ed edamame",
-      "portions": [
-        {
-          "food": "riso-basmati",
-          "qty": 90
-        },
-        {
-          "food": "tofu",
-          "qty": 150
-        },
-        {
-          "food": "edamame",
-          "qty": 80
-        },
-        {
-          "food": "carote",
-          "qty": 100
-        },
-        {
-          "food": "olio",
-          "qty": 5
-        }
-      ],
-      "extra": true
-    },
-    {
       "id": "pr-riso-salmone",
       "slots": [
         "pranzo"
@@ -2977,6 +2860,10 @@
         {
           "food": "olio",
           "qty": 10
+        },
+        {
+          "food": "pane",
+          "qty": 80
         }
       ],
       "extra": true
@@ -3119,6 +3006,10 @@
         {
           "food": "olio",
           "qty": 10
+        },
+        {
+          "food": "pane",
+          "qty": 80
         }
       ],
       "extra": true
@@ -3145,6 +3036,10 @@
         {
           "food": "olio",
           "qty": 5
+        },
+        {
+          "food": "pane",
+          "qty": 80
         }
       ],
       "extra": true
@@ -3176,92 +3071,301 @@
       "extra": true
     },
     {
-      "id": "sp2-milkpro",
+      "id": "sp2-budino",
       "slots": [
         "spuntino2"
       ],
-      "title": "Milk Pro al cacao",
+      "title": "Budino proteico al cacao e frutta secca",
       "portions": [
         {
-          "food": "milk-pro",
+          "food": "budino-proteico",
           "qty": 1,
-          "note": "1 bottiglia"
+          "note": "1 vasetto"
+        },
+        {
+          "food": "frutta-secca-mista",
+          "qty": 30
         }
       ]
     },
     {
-      "id": "sp2-milkpro-frutta",
+      "id": "sp2-budino-mandorle",
       "slots": [
         "spuntino2"
       ],
-      "title": "Milk Pro al cacao e frutta",
+      "title": "Budino proteico al cacao e mandorle",
       "portions": [
         {
-          "food": "milk-pro",
+          "food": "budino-proteico",
           "qty": 1,
-          "note": "1 bottiglia"
+          "note": "1 vasetto"
+        },
+        {
+          "food": "mandorle",
+          "qty": 30
+        }
+      ]
+    },
+    {
+      "id": "sp2-budino-noci",
+      "slots": [
+        "spuntino2"
+      ],
+      "title": "Budino proteico al cacao e noci",
+      "portions": [
+        {
+          "food": "budino-proteico",
+          "qty": 1,
+          "note": "1 vasetto"
+        },
+        {
+          "food": "noci",
+          "qty": 30
+        }
+      ]
+    },
+    {
+      "id": "sp2-budino-frutta",
+      "slots": [
+        "spuntino2"
+      ],
+      "title": "Budino proteico al cacao e frutta",
+      "portions": [
+        {
+          "food": "budino-proteico",
+          "qty": 1,
+          "note": "1 vasetto"
         },
         {
           "food": "frutta",
           "qty": 150
         }
-      ]
+      ],
+      "extra": true
     },
     {
-      "id": "sp2-milkpro-mandorle",
+      "id": "sp2-budino-banana",
       "slots": [
         "spuntino2"
       ],
-      "title": "Milk Pro al cacao e mandorle",
+      "title": "Budino proteico al cacao e banana",
       "portions": [
         {
-          "food": "milk-pro",
+          "food": "budino-proteico",
           "qty": 1,
-          "note": "1 bottiglia"
-        },
-        {
-          "food": "mandorle",
-          "qty": 20
-        }
-      ]
-    },
-    {
-      "id": "sp2-milkpro-fette",
-      "slots": [
-        "spuntino2"
-      ],
-      "title": "Milk Pro al cacao e fette biscottate",
-      "portions": [
-        {
-          "food": "milk-pro",
-          "qty": 1,
-          "note": "1 bottiglia"
-        },
-        {
-          "food": "fette-biscottate",
-          "qty": 20,
-          "note": "2 fette"
-        }
-      ]
-    },
-    {
-      "id": "sp2-milkpro-banana",
-      "slots": [
-        "spuntino2"
-      ],
-      "title": "Milk Pro al cacao e banana",
-      "portions": [
-        {
-          "food": "milk-pro",
-          "qty": 1,
-          "note": "1 bottiglia"
+          "note": "1 vasetto"
         },
         {
           "food": "banana",
           "qty": 120,
           "note": "1 banana"
         }
-      ]
+      ],
+      "extra": true
+    },
+    {
+      "id": "pr-pasta-pesto",
+      "slots": [
+        "pranzo"
+      ],
+      "title": "Pasta al pesto",
+      "portions": [
+        {
+          "food": "pasta",
+          "qty": 120
+        },
+        {
+          "food": "pesto",
+          "qty": 25
+        },
+        {
+          "food": "parmigiano",
+          "qty": 20
+        }
+      ],
+      "extra": true
+    },
+    {
+      "id": "ce-polpo-patate",
+      "slots": [
+        "cena"
+      ],
+      "title": "Polpo e patate",
+      "portions": [
+        {
+          "food": "polpo",
+          "qty": 200
+        },
+        {
+          "food": "patate",
+          "qty": 200
+        },
+        {
+          "food": "pane",
+          "qty": 80
+        },
+        {
+          "food": "olio",
+          "qty": 10
+        }
+      ],
+      "extra": true
+    },
+    {
+      "id": "ce-seppie-scarola",
+      "slots": [
+        "cena"
+      ],
+      "title": "Seppie e scarola",
+      "portions": [
+        {
+          "food": "seppia",
+          "qty": 200
+        },
+        {
+          "food": "scarola",
+          "qty": 200
+        },
+        {
+          "food": "pane",
+          "qty": 80
+        },
+        {
+          "food": "olio",
+          "qty": 10
+        }
+      ],
+      "extra": true
+    },
+    {
+      "id": "ce-hamburger-pollo-finocchi",
+      "slots": [
+        "cena"
+      ],
+      "title": "Hamburger di pollo e finocchi",
+      "portions": [
+        {
+          "food": "hamburger-pollo",
+          "qty": 200
+        },
+        {
+          "food": "finocchi",
+          "qty": 200
+        },
+        {
+          "food": "pane",
+          "qty": 80
+        },
+        {
+          "food": "olio",
+          "qty": 10
+        }
+      ],
+      "extra": true
+    },
+    {
+      "id": "ce-merluzzo-bieta",
+      "slots": [
+        "cena"
+      ],
+      "title": "Merluzzo e bieta",
+      "portions": [
+        {
+          "food": "merluzzo",
+          "qty": 200
+        },
+        {
+          "food": "bieta",
+          "qty": 200
+        },
+        {
+          "food": "pane",
+          "qty": 80
+        },
+        {
+          "food": "olio",
+          "qty": 10
+        }
+      ],
+      "extra": true
+    },
+    {
+      "id": "ce-tacchino-finocchi",
+      "slots": [
+        "cena"
+      ],
+      "title": "Petto di tacchino e finocchi in insalata",
+      "portions": [
+        {
+          "food": "petto-tacchino",
+          "qty": 200
+        },
+        {
+          "food": "finocchi",
+          "qty": 200
+        },
+        {
+          "food": "pane",
+          "qty": 80
+        },
+        {
+          "food": "olio",
+          "qty": 10
+        }
+      ],
+      "extra": true
+    },
+    {
+      "id": "ce-pollo-scarola",
+      "slots": [
+        "cena"
+      ],
+      "title": "Petto di pollo e scarola",
+      "portions": [
+        {
+          "food": "petto-pollo",
+          "qty": 200
+        },
+        {
+          "food": "scarola",
+          "qty": 200
+        },
+        {
+          "food": "pane",
+          "qty": 80
+        },
+        {
+          "food": "olio",
+          "qty": 10
+        }
+      ],
+      "extra": true
+    },
+    {
+      "id": "ce-uova-bieta",
+      "slots": [
+        "cena"
+      ],
+      "title": "Uova al tegamino e bieta",
+      "portions": [
+        {
+          "food": "uova",
+          "qty": 3
+        },
+        {
+          "food": "bieta",
+          "qty": 200
+        },
+        {
+          "food": "pane",
+          "qty": 80
+        },
+        {
+          "food": "olio",
+          "qty": 10
+        }
+      ],
+      "extra": true
     }
   ],
   "schedule": {
@@ -3273,14 +3377,14 @@
             "colazione": "col-cf",
             "spuntino1": "sp1-uova",
             "pranzo": "pr-pasta-fagioli",
-            "spuntino2": "sp2-milkpro",
+            "spuntino2": "sp2-budino",
             "cena": "ce-pollo-spinaci-carote",
             "post": "post-shake"
           },
           "alternatives": {
             "spuntino2": [
-              "sp2-milkpro-frutta",
-              "sp2-milkpro-mandorle",
+              "sp2-budino-mandorle",
+              "sp2-budino-noci",
               "sp2-noci"
             ]
           }
@@ -3290,14 +3394,14 @@
             "colazione": "col-lm",
             "spuntino1": "sp1-uova",
             "pranzo": "pr-riso-verza",
-            "spuntino2": "sp2-milkpro",
+            "spuntino2": "sp2-budino",
             "cena": "ce-merluzzo-patate-insalata",
             "post": "post-shake"
           },
           "alternatives": {
             "spuntino2": [
-              "sp2-milkpro-frutta",
-              "sp2-milkpro-mandorle",
+              "sp2-budino-mandorle",
+              "sp2-budino-noci",
               "sp2-mandorle"
             ]
           }
@@ -3307,14 +3411,14 @@
             "colazione": "col-cb",
             "spuntino1": "sp1-uova",
             "pranzo": "pr-pasta-macinato",
-            "spuntino2": "sp2-milkpro",
+            "spuntino2": "sp2-budino",
             "cena": "ce-cotoletta-insalata-carote",
             "post": "post-shake"
           },
           "alternatives": {
             "spuntino2": [
-              "sp2-milkpro-frutta",
-              "sp2-milkpro-mandorle",
+              "sp2-budino-mandorle",
+              "sp2-budino-noci",
               "sp2-mista"
             ]
           }
@@ -3324,14 +3428,14 @@
             "colazione": "col-lm",
             "spuntino1": "sp1-uova",
             "pranzo": "pr-pasta-ceci",
-            "spuntino2": "sp2-milkpro",
+            "spuntino2": "sp2-budino",
             "cena": "ce-salmone-spinaci",
             "post": "post-shake"
           },
           "alternatives": {
             "spuntino2": [
-              "sp2-milkpro-frutta",
-              "sp2-milkpro-mandorle",
+              "sp2-budino-mandorle",
+              "sp2-budino-noci",
               "sp2-noci"
             ]
           }
@@ -3341,7 +3445,7 @@
             "colazione": "col-cf",
             "spuntino1": "sp1-uova",
             "pranzo": "pr-pasta-tonno",
-            "spuntino2": "sp2-milkpro",
+            "spuntino2": "sp2-budino",
             "cena": "ce-salsicce-friarielli",
             "post": "post-shake"
           },
@@ -3350,8 +3454,8 @@
               "pr-spaghetti-lupini"
             ],
             "spuntino2": [
-              "sp2-milkpro-frutta",
-              "sp2-milkpro-mandorle",
+              "sp2-budino-mandorle",
+              "sp2-budino-noci",
               "sp2-mandorle"
             ]
           }
@@ -3361,14 +3465,14 @@
             "colazione": "col-cb",
             "spuntino1": "sp1-uova",
             "pranzo": "pr-pasta-patate",
-            "spuntino2": "sp2-milkpro",
+            "spuntino2": "sp2-budino",
             "cena": "libero",
             "post": "post-shake"
           },
           "alternatives": {
             "spuntino2": [
-              "sp2-milkpro-frutta",
-              "sp2-milkpro-mandorle",
+              "sp2-budino-mandorle",
+              "sp2-budino-noci",
               "sp2-noci"
             ]
           }
@@ -3378,14 +3482,14 @@
             "colazione": "col-lm",
             "spuntino1": "sp1-uova",
             "pranzo": "libero",
-            "spuntino2": "sp2-milkpro",
+            "spuntino2": "sp2-budino",
             "cena": "libero",
             "post": "post-shake"
           },
           "alternatives": {
             "spuntino2": [
-              "sp2-milkpro-frutta",
-              "sp2-milkpro-mandorle",
+              "sp2-budino-mandorle",
+              "sp2-budino-noci",
               "sp2-mista"
             ]
           }
@@ -3397,14 +3501,14 @@
             "colazione": "col-lm",
             "spuntino1": "sp1-uova",
             "pranzo": "pr-pasta-tonno",
-            "spuntino2": "sp2-milkpro",
+            "spuntino2": "sp2-budino",
             "cena": "ce-pollo-insalata-carote",
             "post": "post-shake"
           },
           "alternatives": {
             "spuntino2": [
-              "sp2-milkpro-frutta",
-              "sp2-milkpro-mandorle",
+              "sp2-budino-mandorle",
+              "sp2-budino-noci",
               "sp2-mandorle"
             ]
           }
@@ -3414,14 +3518,14 @@
             "colazione": "col-cf",
             "spuntino1": "sp1-uova",
             "pranzo": "pr-pasta-lenticchie",
-            "spuntino2": "sp2-milkpro",
+            "spuntino2": "sp2-budino",
             "cena": "ce-orata-patate-insalata",
             "post": "post-shake"
           },
           "alternatives": {
             "spuntino2": [
-              "sp2-milkpro-frutta",
-              "sp2-milkpro-mandorle",
+              "sp2-budino-mandorle",
+              "sp2-budino-noci",
               "sp2-noci"
             ]
           }
@@ -3431,14 +3535,14 @@
             "colazione": "col-cb",
             "spuntino1": "sp1-uova",
             "pranzo": "pr-riso-pomodoro",
-            "spuntino2": "sp2-milkpro",
+            "spuntino2": "sp2-budino",
             "cena": "ce-hamburger-insalata-carote",
             "post": "post-shake"
           },
           "alternatives": {
             "spuntino2": [
-              "sp2-milkpro-frutta",
-              "sp2-milkpro-mandorle",
+              "sp2-budino-mandorle",
+              "sp2-budino-noci",
               "sp2-mista"
             ]
           }
@@ -3448,14 +3552,14 @@
             "colazione": "col-lm",
             "spuntino1": "sp1-uova",
             "pranzo": "pr-pasta-patate",
-            "spuntino2": "sp2-milkpro",
+            "spuntino2": "sp2-budino",
             "cena": "ce-salmone-spinaci",
             "post": "post-shake"
           },
           "alternatives": {
             "spuntino2": [
-              "sp2-milkpro-frutta",
-              "sp2-milkpro-mandorle",
+              "sp2-budino-mandorle",
+              "sp2-budino-noci",
               "sp2-mandorle"
             ]
           }
@@ -3465,7 +3569,7 @@
             "colazione": "col-cf",
             "spuntino1": "sp1-uova",
             "pranzo": "pr-pasta-uova-pancetta",
-            "spuntino2": "sp2-milkpro",
+            "spuntino2": "sp2-budino",
             "cena": "ce-tacchino-insalata-carote",
             "post": "post-shake"
           },
@@ -3474,8 +3578,8 @@
               "pr-spaghetti-lupini"
             ],
             "spuntino2": [
-              "sp2-milkpro-frutta",
-              "sp2-milkpro-mandorle",
+              "sp2-budino-mandorle",
+              "sp2-budino-noci",
               "sp2-noci"
             ]
           }
@@ -3485,14 +3589,14 @@
             "colazione": "col-cb",
             "spuntino1": "sp1-uova",
             "pranzo": "pr-riso-spinaci",
-            "spuntino2": "sp2-milkpro",
+            "spuntino2": "sp2-budino",
             "cena": "libero",
             "post": "post-shake"
           },
           "alternatives": {
             "spuntino2": [
-              "sp2-milkpro-frutta",
-              "sp2-milkpro-mandorle",
+              "sp2-budino-mandorle",
+              "sp2-budino-noci",
               "sp2-mandorle"
             ]
           }
@@ -3502,14 +3606,14 @@
             "colazione": "col-lm",
             "spuntino1": "sp1-uova",
             "pranzo": "libero",
-            "spuntino2": "sp2-milkpro",
+            "spuntino2": "sp2-budino",
             "cena": "libero",
             "post": "post-shake"
           },
           "alternatives": {
             "spuntino2": [
-              "sp2-milkpro-frutta",
-              "sp2-milkpro-mandorle",
+              "sp2-budino-mandorle",
+              "sp2-budino-noci",
               "sp2-mista"
             ]
           }
@@ -3521,14 +3625,14 @@
             "colazione": "col-cb",
             "spuntino1": "sp1-uova",
             "pranzo": "pr-riso-spinaci",
-            "spuntino2": "sp2-milkpro",
+            "spuntino2": "sp2-budino",
             "cena": "ce-tacchino-insalata-carote",
             "post": "post-shake"
           },
           "alternatives": {
             "spuntino2": [
-              "sp2-milkpro-frutta",
-              "sp2-milkpro-mandorle",
+              "sp2-budino-mandorle",
+              "sp2-budino-noci",
               "sp2-mandorle"
             ]
           }
@@ -3538,14 +3642,14 @@
             "colazione": "col-lm",
             "spuntino1": "sp1-uova",
             "pranzo": "pr-pasta-lenticchie",
-            "spuntino2": "sp2-milkpro",
+            "spuntino2": "sp2-budino",
             "cena": "ce-orata-patate-insalata",
             "post": "post-shake"
           },
           "alternatives": {
             "spuntino2": [
-              "sp2-milkpro-frutta",
-              "sp2-milkpro-mandorle",
+              "sp2-budino-mandorle",
+              "sp2-budino-noci",
               "sp2-noci"
             ]
           }
@@ -3555,14 +3659,14 @@
             "colazione": "col-cf",
             "spuntino1": "sp1-uova",
             "pranzo": "pr-pasta-tonno",
-            "spuntino2": "sp2-milkpro",
+            "spuntino2": "sp2-budino",
             "cena": "ce-vitello-spinaci-carote",
             "post": "post-shake"
           },
           "alternatives": {
             "spuntino2": [
-              "sp2-milkpro-frutta",
-              "sp2-milkpro-mandorle",
+              "sp2-budino-mandorle",
+              "sp2-budino-noci",
               "sp2-mista"
             ]
           }
@@ -3572,14 +3676,14 @@
             "colazione": "col-lm",
             "spuntino1": "sp1-uova",
             "pranzo": "pr-pasta-patate",
-            "spuntino2": "sp2-milkpro",
+            "spuntino2": "sp2-budino",
             "cena": "ce-frittata-insalata-carote",
             "post": "post-shake"
           },
           "alternatives": {
             "spuntino2": [
-              "sp2-milkpro-frutta",
-              "sp2-milkpro-mandorle",
+              "sp2-budino-mandorle",
+              "sp2-budino-noci",
               "sp2-mandorle"
             ]
           }
@@ -3589,7 +3693,7 @@
             "colazione": "col-cb",
             "spuntino1": "sp1-uova",
             "pranzo": "pr-pasta-ceci",
-            "spuntino2": "sp2-milkpro",
+            "spuntino2": "sp2-budino",
             "cena": "ce-salmone-insalata-carote",
             "post": "post-shake"
           },
@@ -3598,8 +3702,8 @@
               "pr-spaghetti-lupini"
             ],
             "spuntino2": [
-              "sp2-milkpro-frutta",
-              "sp2-milkpro-mandorle",
+              "sp2-budino-mandorle",
+              "sp2-budino-noci",
               "sp2-noci"
             ]
           }
@@ -3609,14 +3713,14 @@
             "colazione": "col-cf",
             "spuntino1": "sp1-uova",
             "pranzo": "pr-riso-pomodoro",
-            "spuntino2": "sp2-milkpro",
+            "spuntino2": "sp2-budino",
             "cena": "libero",
             "post": "post-shake"
           },
           "alternatives": {
             "spuntino2": [
-              "sp2-milkpro-frutta",
-              "sp2-milkpro-mandorle",
+              "sp2-budino-mandorle",
+              "sp2-budino-noci",
               "sp2-mandorle"
             ]
           }
@@ -3626,14 +3730,14 @@
             "colazione": "col-lm",
             "spuntino1": "sp1-uova",
             "pranzo": "libero",
-            "spuntino2": "sp2-milkpro",
+            "spuntino2": "sp2-budino",
             "cena": "libero",
             "post": "post-shake"
           },
           "alternatives": {
             "spuntino2": [
-              "sp2-milkpro-frutta",
-              "sp2-milkpro-mandorle",
+              "sp2-budino-mandorle",
+              "sp2-budino-noci",
               "sp2-mista"
             ]
           }
@@ -3645,14 +3749,14 @@
             "colazione": "col-lm",
             "spuntino1": "sp1-uova",
             "pranzo": "pr-pasta-fagioli",
-            "spuntino2": "sp2-milkpro",
+            "spuntino2": "sp2-budino",
             "cena": "ce-pollo-insalata-carote",
             "post": "post-shake"
           },
           "alternatives": {
             "spuntino2": [
-              "sp2-milkpro-frutta",
-              "sp2-milkpro-mandorle",
+              "sp2-budino-mandorle",
+              "sp2-budino-noci",
               "sp2-mandorle"
             ]
           }
@@ -3662,14 +3766,14 @@
             "colazione": "col-cb",
             "spuntino1": "sp1-uova",
             "pranzo": "pr-riso-verza",
-            "spuntino2": "sp2-milkpro",
+            "spuntino2": "sp2-budino",
             "cena": "ce-merluzzo-patate-spinaci",
             "post": "post-shake"
           },
           "alternatives": {
             "spuntino2": [
-              "sp2-milkpro-frutta",
-              "sp2-milkpro-mandorle",
+              "sp2-budino-mandorle",
+              "sp2-budino-noci",
               "sp2-noci"
             ]
           }
@@ -3679,14 +3783,14 @@
             "colazione": "col-lm",
             "spuntino1": "sp1-uova",
             "pranzo": "pr-pasta-macinato",
-            "spuntino2": "sp2-milkpro",
+            "spuntino2": "sp2-budino",
             "cena": "ce-tacchino-insalata-carote",
             "post": "post-shake"
           },
           "alternatives": {
             "spuntino2": [
-              "sp2-milkpro-frutta",
-              "sp2-milkpro-mandorle",
+              "sp2-budino-mandorle",
+              "sp2-budino-noci",
               "sp2-mista"
             ]
           }
@@ -3696,14 +3800,14 @@
             "colazione": "col-cf",
             "spuntino1": "sp1-uova",
             "pranzo": "pr-pasta-tonno",
-            "spuntino2": "sp2-milkpro",
+            "spuntino2": "sp2-budino",
             "cena": "ce-salsicce-friarielli",
             "post": "post-shake"
           },
           "alternatives": {
             "spuntino2": [
-              "sp2-milkpro-frutta",
-              "sp2-milkpro-mandorle",
+              "sp2-budino-mandorle",
+              "sp2-budino-noci",
               "sp2-mandorle"
             ]
           }
@@ -3713,7 +3817,7 @@
             "colazione": "col-cb",
             "spuntino1": "sp1-uova",
             "pranzo": "pr-pasta-uova-pancetta",
-            "spuntino2": "sp2-milkpro",
+            "spuntino2": "sp2-budino",
             "cena": "ce-salmone-insalata-carote",
             "post": "post-shake"
           },
@@ -3722,8 +3826,8 @@
               "pr-spaghetti-lupini"
             ],
             "spuntino2": [
-              "sp2-milkpro-frutta",
-              "sp2-milkpro-mandorle",
+              "sp2-budino-mandorle",
+              "sp2-budino-noci",
               "sp2-noci"
             ]
           }
@@ -3733,14 +3837,14 @@
             "colazione": "col-lm",
             "spuntino1": "sp1-uova",
             "pranzo": "pr-pasta-lenticchie",
-            "spuntino2": "sp2-milkpro",
+            "spuntino2": "sp2-budino",
             "cena": "libero",
             "post": "post-shake"
           },
           "alternatives": {
             "spuntino2": [
-              "sp2-milkpro-frutta",
-              "sp2-milkpro-mandorle",
+              "sp2-budino-mandorle",
+              "sp2-budino-noci",
               "sp2-mandorle"
             ]
           }
@@ -3750,14 +3854,14 @@
             "colazione": "col-cf",
             "spuntino1": "sp1-uova",
             "pranzo": "libero",
-            "spuntino2": "sp2-milkpro",
+            "spuntino2": "sp2-budino",
             "cena": "libero",
             "post": "post-shake"
           },
           "alternatives": {
             "spuntino2": [
-              "sp2-milkpro-frutta",
-              "sp2-milkpro-mandorle",
+              "sp2-budino-mandorle",
+              "sp2-budino-noci",
               "sp2-mista"
             ]
           }
@@ -3802,17 +3906,6 @@
       "text": "nel panino va l'affettato"
     },
     {
-      "type": "gym-day-portion",
-      "slot": "cena",
-      "food": "pane",
-      "qty": 40,
-      "restQty": 80,
-      "remove": [
-        "patate"
-      ],
-      "text": "Giorno palestra: niente patate, 40 g di pane"
-    },
-    {
       "type": "day-swap",
       "id": "sushi",
       "label": "🍣 Sushi a pranzo",
@@ -3851,7 +3944,7 @@
       "label": "Creatina 5 g",
       "food": "creatina",
       "qty": 5,
-      "hint": "Nello yogurt o in acqua",
+      "hint": "In acqua o con un pasto",
       "hintGym": "Nello shake post-allenamento",
       "includedOnGymDays": true
     }
@@ -3863,15 +3956,11 @@
     },
     {
       "gym": true,
-      "text": "Giorno palestra: cena con metà carboidrati (40 g di pane, niente patate)."
-    },
-    {
-      "gym": true,
       "text": "Proteine e creatina nello shake appena torni a casa."
     },
     {
       "gym": false,
-      "text": "Creatina 5 g nello yogurt delle 17:00 o in acqua."
+      "text": "Creatina 5 g anche oggi: in acqua o con uno spuntino."
     },
     {
       "weekday": 5,
@@ -3880,6 +3969,15 @@
     {
       "weekday": 6,
       "text": "Pranzo e cena liberi: colazione e spuntini restano da dieta."
+    },
+    {
+      "text": "Dopo i pasti principali una camminata di 10–15 minuti aiuta contro il gonfiore."
+    },
+    {
+      "text": "Tisana al finocchio dopo cena, almeno 1 ora prima di dormire."
+    },
+    {
+      "text": "Pasto saltato? Recuperalo nel successivo: conta la media della settimana, non il singolo giorno."
     }
   ]
 }

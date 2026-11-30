@@ -68,8 +68,8 @@ describe('regole', () => {
     expect(texts(r, 1, 'cena', 'ce-frittata-insalata-carote')).toContain('Uova già a spuntino');
   });
 
-  it('6 · patate a cena in un giorno di palestra', () => {
-    expect(texts(resolver(), 0, 'cena', 'ce-orata-patate-insalata')).toContain('Giorno palestra: niente patate, 40 g di pane');
+  it('6 · patate a cena in un giorno di palestra: nessun avviso (il piano non lo vieta più)', () => {
+    expect(texts(resolver(), 0, 'cena', 'ce-orata-patate-insalata').join()).not.toContain('Giorno palestra');
   });
 
   it('7 · salsicce entro 14 giorni, solo sulle sostituzioni', () => {
