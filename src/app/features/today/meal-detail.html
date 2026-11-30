@@ -74,10 +74,19 @@
         (created)="created($event)"
         (cancel)="builderOpen.set(false)"
       />
+    } @else if (outOpen()) {
+      <app-out-meal-builder
+        [slot]="m.slot"
+        (created)="created($event)"
+        (cancel)="outOpen.set(false)"
+      />
     } @else {
-      <button type="button" class="btn ghost" (click)="builderOpen.set(true)">
-        ＋ Crea il tuo pasto
-      </button>
+      <div class="builder-btns">
+        <button type="button" class="btn" (click)="outOpen.set(true)">🍔 Mangiato fuori</button>
+        <button type="button" class="btn ghost" (click)="builderOpen.set(true)">
+          ＋ Crea il tuo pasto
+        </button>
+      </div>
     }
   </div>
   <div class="stagger groups">

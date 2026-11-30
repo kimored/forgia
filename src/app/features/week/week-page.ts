@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { Router } from '@angular/router';
 import { DayStore } from '../../core/data/day.store';
@@ -106,60 +113,158 @@ export class WeekPage {
     };
   }
 
-  // ---------- Inverti giorni (trascina la maniglia ⠿, o tocca due maniglie) ----------
+  // ---------- Inverti giorni ----------
+  // Tieni premuto un giorno (o trascina subito la maniglia ⠿), spostalo su un altro e lascia:
+  // i due giorni si scambiano con un'animazione. Toccando due maniglie si scambiano lo stesso.
 
   protected readonly dragFrom = signal<IsoDate | null>(null);
   protected readonly dragOver = signal<IsoDate | null>(null);
   /** Primo giorno scelto toccando la maniglia (senza trascinare). */
   protected readonly picked = signal<IsoDate | null>(null);
-  private startY = 0;
-  private startX = 0;
-  private moved = false;
+  private press: {
+    date: IsoDate;
+    x: number;
+    y: number;
+    el: HTMLElement;
+    timer?: ReturnType<typeof setTimeout>;
+    active: boolean;
+    handle: boolean;
+  } | null = null;
+  private suppressClick = false;
 
-  protected onHandleDown(ev: PointerEvent, date: IsoDate): void {
+  private readonly onMove = (ev: PointerEvent) => this.pointerMove(ev);
+  private readonly onUp = () => void this.pointerUp();
+  /** iOS: durante il trascinamento la pagina non deve scorrere. */
+  private readonly blockScroll = (ev: TouchEvent) => {
+    if (this.press?.active) ev.preventDefault();
+  };
+  /** Dopo un trascinamento il "click" finale non deve aprire il giorno. */
+  private readonly eatClick = (ev: MouseEvent) => {
+    if (!this.suppressClick) return;
+    ev.stopPropagation();
     ev.preventDefault();
-    (ev.currentTarget as HTMLElement).setPointerCapture?.(ev.pointerId);
-    this.dragFrom.set(date);
-    this.dragOver.set(null);
-    this.startX = ev.clientX;
-    this.startY = ev.clientY;
-    this.moved = false;
+    this.suppressClick = false;
+  };
+
+  constructor() {
+    document.addEventListener('touchmove', this.blockScroll, { passive: false });
+    document.addEventListener('click', this.eatClick, true);
+    inject(DestroyRef).onDestroy(() => {
+      document.removeEventListener('touchmove', this.blockScroll);
+      document.removeEventListener('click', this.eatClick, true);
+      this.endListeners();
+    });
   }
 
-  protected onHandleMove(ev: PointerEvent): void {
-    if (!this.dragFrom()) return;
-    if (Math.abs(ev.clientX - this.startX) + Math.abs(ev.clientY - this.startY) > 8)
-      this.moved = true;
-    if (!this.moved) return;
-    const el = document
+  /** Pressione su un giorno: dopo 350 ms fermi si solleva; sulla maniglia parte subito. */
+  protected pressStart(ev: PointerEvent, date: IsoDate, handle = false): void {
+    if (ev.button > 0 || this.press) return;
+    const el = (ev.target as HTMLElement).closest<HTMLElement>('[data-date]');
+    if (!el) return;
+    if (handle) ev.preventDefault();
+    this.press = { date, x: ev.clientX, y: ev.clientY, el, active: false, handle };
+    if (!handle) this.press.timer = setTimeout(() => this.lift(), 350);
+    document.addEventListener('pointermove', this.onMove);
+    document.addEventListener('pointerup', this.onUp);
+    document.addEventListener('pointercancel', this.onUp);
+  }
+
+  private lift(): void {
+    const p = this.press;
+    if (!p) return;
+    p.active = true;
+    this.dragFrom.set(p.date);
+    navigator.vibrate?.(15);
+  }
+
+  private pointerMove(ev: PointerEvent): void {
+    const p = this.press;
+    if (!p) return;
+    const dx = ev.clientX - p.x;
+    const dy = ev.clientY - p.y;
+    if (!p.active) {
+      if (Math.abs(dx) + Math.abs(dy) > 10) {
+        if (p.handle) this.lift();
+        else return this.cancelPress(); // si stava scorrendo la pagina
+      } else return;
+    }
+    p.el.style.transform = `translate(${dx}px, ${dy}px) scale(1.03)`;
+    // Sotto il dito c'è la scheda sollevata: si guarda attraverso.
+    p.el.style.pointerEvents = 'none';
+    const over = document
       .elementFromPoint(ev.clientX, ev.clientY)
       ?.closest<HTMLElement>('[data-date]');
-    this.dragOver.set(el?.dataset['date'] ?? null);
+    const date = over?.dataset['date'] ?? null;
+    this.dragOver.set(date && date !== p.date ? date : null);
   }
 
-  protected async onHandleUp(): Promise<void> {
-    const from = this.dragFrom();
+  private async pointerUp(): Promise<void> {
+    const p = this.press;
+    if (!p) return;
     const over = this.dragOver();
-    this.dragFrom.set(null);
-    this.dragOver.set(null);
-    if (!from) return;
-    if (this.moved) {
+    this.cancelPress();
+    if (p.active) {
+      this.suppressClick = true;
+      setTimeout(() => (this.suppressClick = false), 400);
       this.picked.set(null);
-      if (over && over !== from) await this.store.swapDays(from, over);
+      if (over) await this.swap(p.date, over);
       return;
     }
-    // Tocco: primo giorno scelto, poi il secondo.
+    if (!p.handle) return;
+    // Tocco sulla maniglia: primo giorno scelto, poi il secondo.
     const first = this.picked();
-    if (!first) this.picked.set(from);
+    if (!first) this.picked.set(p.date);
     else {
       this.picked.set(null);
-      if (first !== from) await this.store.swapDays(first, from);
+      if (first !== p.date) await this.swap(first, p.date);
     }
   }
 
-  protected onHandleCancel(): void {
+  private cancelPress(): void {
+    const p = this.press;
+    if (!p) return;
+    clearTimeout(p.timer);
+    p.el.style.transform = '';
+    p.el.style.pointerEvents = '';
+    this.press = null;
     this.dragFrom.set(null);
     this.dragOver.set(null);
+    this.endListeners();
+  }
+
+  private endListeners(): void {
+    document.removeEventListener('pointermove', this.onMove);
+    document.removeEventListener('pointerup', this.onUp);
+    document.removeEventListener('pointercancel', this.onUp);
+  }
+
+  /** Scambia e anima: ogni giorno riceve il contenuto dell'altro "volando" dalla sua posizione. */
+  private async swap(a: IsoDate, b: IsoDate): Promise<void> {
+    const els = (d: IsoDate) =>
+      [...document.querySelectorAll<HTMLElement>(`[data-date="${d}"]`)].filter(
+        (e) => e.offsetParent,
+      );
+    const ra = els(a).map((e) => e.getBoundingClientRect());
+    const rb = els(b).map((e) => e.getBoundingClientRect());
+    await this.store.swapDays(a, b);
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    requestAnimationFrame(() => {
+      const fly = (list: HTMLElement[], from: DOMRect[], to: DOMRect[]) =>
+        list.forEach((el, i) => {
+          if (!from[i] || !to[i]) return;
+          const dx = to[i].left - from[i].left;
+          const dy = to[i].top - from[i].top;
+          el.animate(
+            [
+              { transform: `translate(${dx}px, ${dy}px)`, opacity: 0.6 },
+              { transform: 'translate(0, 0)', opacity: 1 },
+            ],
+            { duration: 420, easing: 'cubic-bezier(0.2, 0.9, 0.3, 1.2)' },
+          );
+        });
+      fly(els(a), ra, rb);
+      fly(els(b), rb, ra);
+    });
   }
 
   protected isChanged(date: IsoDate): boolean {
