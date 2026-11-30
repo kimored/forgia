@@ -11,39 +11,105 @@
       {
         "label": "Dieta al 100%",
         "points": [
-          [0, 0],
-          [1, 1.8],
-          [3, 2.8],
-          [6, 4],
-          [12, 6]
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1.8
+          ],
+          [
+            3,
+            2.8
+          ],
+          [
+            6,
+            4
+          ],
+          [
+            12,
+            6
+          ]
         ]
       },
       {
         "label": "Dieta all’80%",
         "points": [
-          [0, 0],
-          [1, 1.4],
-          [3, 2.1],
-          [6, 2.9],
-          [12, 4.2]
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1.4
+          ],
+          [
+            3,
+            2.1
+          ],
+          [
+            6,
+            2.9
+          ],
+          [
+            12,
+            4.2
+          ]
         ]
       }
     ],
     "seasons": [
       {
         "name": "Autunno / Inverno",
-        "months": [10, 11, 12, 1, 2],
-        "fruits": ["mele", "pere", "arance", "mandarini", "kiwi", "cachi", "banana"]
+        "months": [
+          10,
+          11,
+          12,
+          1,
+          2
+        ],
+        "fruits": [
+          "mele",
+          "pere",
+          "arance",
+          "mandarini",
+          "kiwi",
+          "cachi",
+          "banana"
+        ]
       },
       {
         "name": "Primavera",
-        "months": [3, 4, 5],
-        "fruits": ["fragole", "nespole", "banana"]
+        "months": [
+          3,
+          4,
+          5
+        ],
+        "fruits": [
+          "fragole",
+          "nespole",
+          "banana"
+        ]
       },
       {
         "name": "Estate",
-        "months": [6, 7, 8, 9],
-        "fruits": ["pesche", "albicocche", "melone", "anguria", "prugne", "fichi", "uva", "banana"]
+        "months": [
+          6,
+          7,
+          8,
+          9
+        ],
+        "fruits": [
+          "pesche",
+          "albicocche",
+          "melone",
+          "anguria",
+          "prugne",
+          "fichi",
+          "uva",
+          "banana"
+        ]
       }
     ]
   },
@@ -112,7 +178,10 @@
           "price": 1.9
         }
       ],
-      "aliases": ["zymil", "latte"]
+      "aliases": [
+        "zymil",
+        "latte"
+      ]
     },
     {
       "id": "muesli",
@@ -127,7 +196,10 @@
           "price": 3.28
         }
       ],
-      "aliases": ["muesli", "piu pro"]
+      "aliases": [
+        "muesli",
+        "piu pro"
+      ]
     },
     {
       "id": "fette-biscottate",
@@ -142,7 +214,10 @@
           "price": 1.52
         }
       ],
-      "aliases": ["fette bisc", "fette biscottate"]
+      "aliases": [
+        "fette bisc",
+        "fette biscottate"
+      ]
     },
     {
       "id": "biscotti",
@@ -157,7 +232,10 @@
           "price": 2.73
         }
       ],
-      "aliases": ["oro saiwa", "saiwa"]
+      "aliases": [
+        "oro saiwa",
+        "saiwa"
+      ]
     },
     {
       "id": "marmellata",
@@ -172,7 +250,11 @@
           "price": 2.51
         }
       ],
-      "aliases": ["marmellata", "confettura", "santa rosa"]
+      "aliases": [
+        "marmellata",
+        "confettura",
+        "santa rosa"
+      ]
     },
     {
       "id": "banana",
@@ -187,7 +269,10 @@
           "price": 2.51
         }
       ],
-      "aliases": ["banane", "banana"]
+      "aliases": [
+        "banane",
+        "banana"
+      ]
     },
     {
       "id": "frutta",
@@ -234,7 +319,11 @@
           "price": 1.6
         }
       ],
-      "aliases": ["yogurt greco", "yog greco", "kefir"]
+      "aliases": [
+        "yogurt greco",
+        "yog greco",
+        "kefir"
+      ]
     },
     {
       "id": "mandorle",
@@ -249,7 +338,9 @@
           "price": 3.72
         }
       ],
-      "aliases": ["mandorle"]
+      "aliases": [
+        "mandorle"
+      ]
     },
     {
       "id": "noci",
@@ -263,7 +354,9 @@
           "price": null
         }
       ],
-      "aliases": ["noci"]
+      "aliases": [
+        "noci"
+      ]
     },
     {
       "id": "nocciole",
@@ -278,7 +371,9 @@
           "price": 4.16
         }
       ],
-      "aliases": ["nocciole"]
+      "aliases": [
+        "nocciole"
+      ]
     },
     {
       "id": "frutta-secca-mista",
@@ -292,7 +387,10 @@
           "price": null
         }
       ],
-      "aliases": ["frutta secca", "mix frutta"]
+      "aliases": [
+        "frutta secca",
+        "mix frutta"
+      ]
     },
     {
       "id": "pane",
@@ -306,13 +404,17 @@
           "price": 3
         }
       ],
-      "aliases": ["pane"]
+      "aliases": [
+        "pane"
+      ]
     },
     {
       "id": "uova",
       "name": "Uova allevate a terra M",
       "unit": "pz",
-      "tags": ["uova"],
+      "tags": [
+        "uova"
+      ],
       "brand": "SLX",
       "formats": [
         {
@@ -322,13 +424,17 @@
           "price": 3.17
         }
       ],
-      "aliases": ["uova"]
+      "aliases": [
+        "uova"
+      ]
     },
     {
       "id": "affettato",
       "name": "Affettato (prosciutto, fesa di tacchino, bresaola)",
       "unit": "g",
-      "tags": ["affettato"],
+      "tags": [
+        "affettato"
+      ],
       "formats": [
         {
           "id": "100g",
@@ -337,7 +443,15 @@
           "price": 2
         }
       ],
-      "aliases": ["prosciutto", "fesa", "bresaola", "salame", "mortadella", "cotto", "crudo"]
+      "aliases": [
+        "prosciutto",
+        "fesa",
+        "bresaola",
+        "salame",
+        "mortadella",
+        "cotto",
+        "crudo"
+      ]
     },
     {
       "id": "proteine",
@@ -385,7 +499,13 @@
           "price": null
         }
       ],
-      "aliases": ["pasta", "spaghetti", "penne", "fusilli", "rigatoni"]
+      "aliases": [
+        "pasta",
+        "spaghetti",
+        "penne",
+        "fusilli",
+        "rigatoni"
+      ]
     },
     {
       "id": "riso",
@@ -399,7 +519,9 @@
           "price": null
         }
       ],
-      "aliases": ["riso"]
+      "aliases": [
+        "riso"
+      ]
     },
     {
       "id": "tortellini",
@@ -413,7 +535,9 @@
           "price": null
         }
       ],
-      "aliases": ["tortellini"]
+      "aliases": [
+        "tortellini"
+      ]
     },
     {
       "id": "tagliolini",
@@ -427,7 +551,9 @@
           "price": null
         }
       ],
-      "aliases": ["tagliolini"]
+      "aliases": [
+        "tagliolini"
+      ]
     },
     {
       "id": "pastina",
@@ -441,13 +567,17 @@
           "price": null
         }
       ],
-      "aliases": ["pastina"]
+      "aliases": [
+        "pastina"
+      ]
     },
     {
       "id": "brodo",
       "name": "Brodo di carne",
       "unit": "ml",
-      "tags": ["brodo"],
+      "tags": [
+        "brodo"
+      ],
       "formats": [
         {
           "id": "1l",
@@ -470,7 +600,10 @@
           "price": null
         }
       ],
-      "aliases": ["passata", "pomodoro"]
+      "aliases": [
+        "passata",
+        "pomodoro"
+      ]
     },
     {
       "id": "olio",
@@ -484,7 +617,10 @@
           "price": null
         }
       ],
-      "aliases": ["olio", "evo"]
+      "aliases": [
+        "olio",
+        "evo"
+      ]
     },
     {
       "id": "parmigiano",
@@ -498,7 +634,10 @@
           "price": null
         }
       ],
-      "aliases": ["parmigiano", "grana"]
+      "aliases": [
+        "parmigiano",
+        "grana"
+      ]
     },
     {
       "id": "tonno",
@@ -512,13 +651,17 @@
           "price": null
         }
       ],
-      "aliases": ["tonno"]
+      "aliases": [
+        "tonno"
+      ]
     },
     {
       "id": "lenticchie",
       "name": "Lenticchie in scatola",
       "unit": "g",
-      "tags": ["legume"],
+      "tags": [
+        "legume"
+      ],
       "formats": [
         {
           "id": "240g",
@@ -527,13 +670,17 @@
           "price": null
         }
       ],
-      "aliases": ["lenticchie"]
+      "aliases": [
+        "lenticchie"
+      ]
     },
     {
       "id": "fagioli",
       "name": "Fagioli in scatola",
       "unit": "g",
-      "tags": ["legume"],
+      "tags": [
+        "legume"
+      ],
       "formats": [
         {
           "id": "240g",
@@ -542,13 +689,19 @@
           "price": null
         }
       ],
-      "aliases": ["fagioli", "borlotti", "cannellini"]
+      "aliases": [
+        "fagioli",
+        "borlotti",
+        "cannellini"
+      ]
     },
     {
       "id": "ceci",
       "name": "Ceci in scatola",
       "unit": "g",
-      "tags": ["legume"],
+      "tags": [
+        "legume"
+      ],
       "formats": [
         {
           "id": "240g",
@@ -557,13 +710,17 @@
           "price": null
         }
       ],
-      "aliases": ["ceci"]
+      "aliases": [
+        "ceci"
+      ]
     },
     {
       "id": "lupini",
       "name": "Lupini (vongole lupino)",
       "unit": "g",
-      "tags": ["pesce"],
+      "tags": [
+        "pesce"
+      ],
       "formats": [
         {
           "id": "500g",
@@ -572,7 +729,10 @@
           "price": null
         }
       ],
-      "aliases": ["lupini", "vongole"]
+      "aliases": [
+        "lupini",
+        "vongole"
+      ]
     },
     {
       "id": "pancetta",
@@ -586,13 +746,17 @@
           "price": null
         }
       ],
-      "aliases": ["pancetta"]
+      "aliases": [
+        "pancetta"
+      ]
     },
     {
       "id": "macinato",
       "name": "Carne macinata magra",
       "unit": "g",
-      "tags": ["carne-rossa"],
+      "tags": [
+        "carne-rossa"
+      ],
       "formats": [
         {
           "id": "400g",
@@ -601,7 +765,10 @@
           "price": null
         }
       ],
-      "aliases": ["macinato", "macinata"]
+      "aliases": [
+        "macinato",
+        "macinata"
+      ]
     },
     {
       "id": "petto-pollo",
@@ -615,7 +782,10 @@
           "price": null
         }
       ],
-      "aliases": ["pollo", "petto pollo"]
+      "aliases": [
+        "pollo",
+        "petto pollo"
+      ]
     },
     {
       "id": "petto-tacchino",
@@ -629,7 +799,9 @@
           "price": null
         }
       ],
-      "aliases": ["tacchino"]
+      "aliases": [
+        "tacchino"
+      ]
     },
     {
       "id": "cotoletta-pollo",
@@ -643,13 +815,18 @@
           "price": null
         }
       ],
-      "aliases": ["cotoletta", "cotolette"]
+      "aliases": [
+        "cotoletta",
+        "cotolette"
+      ]
     },
     {
       "id": "hamburger-manzo",
       "name": "Hamburger di manzo",
       "unit": "g",
-      "tags": ["carne-rossa"],
+      "tags": [
+        "carne-rossa"
+      ],
       "formats": [
         {
           "id": "400g",
@@ -658,13 +835,18 @@
           "price": null
         }
       ],
-      "aliases": ["hamburger", "burger"]
+      "aliases": [
+        "hamburger",
+        "burger"
+      ]
     },
     {
       "id": "fettina-vitello",
       "name": "Fettina di vitello",
       "unit": "g",
-      "tags": ["carne-rossa"],
+      "tags": [
+        "carne-rossa"
+      ],
       "formats": [
         {
           "id": "400g",
@@ -673,13 +855,19 @@
           "price": null
         }
       ],
-      "aliases": ["vitello", "fettine"]
+      "aliases": [
+        "vitello",
+        "fettine"
+      ]
     },
     {
       "id": "salsiccia",
       "name": "Salsiccia",
       "unit": "g",
-      "tags": ["carne-rossa", "salsiccia"],
+      "tags": [
+        "carne-rossa",
+        "salsiccia"
+      ],
       "formats": [
         {
           "id": "500g",
@@ -688,13 +876,18 @@
           "price": null
         }
       ],
-      "aliases": ["salsiccia", "salsicce"]
+      "aliases": [
+        "salsiccia",
+        "salsicce"
+      ]
     },
     {
       "id": "lesso-manzo",
       "name": "Lesso di manzo o vitello",
       "unit": "g",
-      "tags": ["carne-rossa"],
+      "tags": [
+        "carne-rossa"
+      ],
       "formats": [
         {
           "id": "500g",
@@ -703,7 +896,11 @@
           "price": null
         }
       ],
-      "aliases": ["lesso", "bollito", "manzo"]
+      "aliases": [
+        "lesso",
+        "bollito",
+        "manzo"
+      ]
     },
     {
       "id": "lesso-pollo",
@@ -717,13 +914,18 @@
           "price": null
         }
       ],
-      "aliases": ["pollo", "petto pollo"]
+      "aliases": [
+        "pollo",
+        "petto pollo"
+      ]
     },
     {
       "id": "orata",
       "name": "Orata o spigola",
       "unit": "g",
-      "tags": ["pesce"],
+      "tags": [
+        "pesce"
+      ],
       "formats": [
         {
           "id": "400g",
@@ -732,13 +934,19 @@
           "price": null
         }
       ],
-      "aliases": ["orata", "spigola", "branzino"]
+      "aliases": [
+        "orata",
+        "spigola",
+        "branzino"
+      ]
     },
     {
       "id": "salmone",
       "name": "Salmone",
       "unit": "g",
-      "tags": ["pesce"],
+      "tags": [
+        "pesce"
+      ],
       "formats": [
         {
           "id": "400g",
@@ -747,13 +955,17 @@
           "price": null
         }
       ],
-      "aliases": ["salmone"]
+      "aliases": [
+        "salmone"
+      ]
     },
     {
       "id": "merluzzo",
       "name": "Merluzzo",
       "unit": "g",
-      "tags": ["pesce"],
+      "tags": [
+        "pesce"
+      ],
       "formats": [
         {
           "id": "400g",
@@ -762,7 +974,10 @@
           "price": null
         }
       ],
-      "aliases": ["merluzzo", "nasello"]
+      "aliases": [
+        "merluzzo",
+        "nasello"
+      ]
     },
     {
       "id": "patate",
@@ -776,7 +991,9 @@
           "price": null
         }
       ],
-      "aliases": ["patate"]
+      "aliases": [
+        "patate"
+      ]
     },
     {
       "id": "insalata",
@@ -790,7 +1007,12 @@
           "price": null
         }
       ],
-      "aliases": ["insalata", "lattuga", "misticanza", "iceberg"]
+      "aliases": [
+        "insalata",
+        "lattuga",
+        "misticanza",
+        "iceberg"
+      ]
     },
     {
       "id": "carote",
@@ -804,7 +1026,9 @@
           "price": null
         }
       ],
-      "aliases": ["carote"]
+      "aliases": [
+        "carote"
+      ]
     },
     {
       "id": "spinaci",
@@ -818,13 +1042,17 @@
           "price": null
         }
       ],
-      "aliases": ["spinaci"]
+      "aliases": [
+        "spinaci"
+      ]
     },
     {
       "id": "verza",
       "name": "Verza",
       "unit": "g",
-      "tags": ["cavolo"],
+      "tags": [
+        "cavolo"
+      ],
       "formats": [
         {
           "id": "1kg",
@@ -833,7 +1061,10 @@
           "price": null
         }
       ],
-      "aliases": ["verza", "cavolo"]
+      "aliases": [
+        "verza",
+        "cavolo"
+      ]
     },
     {
       "id": "friarielli",
@@ -847,7 +1078,10 @@
           "price": null
         }
       ],
-      "aliases": ["friarielli", "cime di rapa"]
+      "aliases": [
+        "friarielli",
+        "cime di rapa"
+      ]
     },
     {
       "id": "minestrone",
@@ -861,25 +1095,33 @@
           "price": null
         }
       ],
-      "aliases": ["minestrone"]
+      "aliases": [
+        "minestrone"
+      ]
     },
     {
       "id": "fiocchi-avena",
       "name": "Fiocchi d'avena",
       "unit": "g",
-      "tags": ["cereali"]
+      "tags": [
+        "cereali"
+      ]
     },
     {
       "id": "frutti-bosco",
       "name": "Frutti di bosco",
       "unit": "g",
-      "tags": ["frutta"]
+      "tags": [
+        "frutta"
+      ]
     },
     {
       "id": "pane-integrale",
       "name": "Pane integrale",
       "unit": "g",
-      "tags": ["cereali"]
+      "tags": [
+        "cereali"
+      ]
     },
     {
       "id": "miele",
@@ -890,19 +1132,25 @@
       "id": "bresaola",
       "name": "Bresaola",
       "unit": "g",
-      "tags": ["affettato"]
+      "tags": [
+        "affettato"
+      ]
     },
     {
       "id": "pomodori",
       "name": "Pomodori",
       "unit": "g",
-      "tags": ["verdura"]
+      "tags": [
+        "verdura"
+      ]
     },
     {
       "id": "piadina",
       "name": "Piadina",
       "unit": "g",
-      "tags": ["cereali"]
+      "tags": [
+        "cereali"
+      ]
     },
     {
       "id": "barretta-proteica",
@@ -918,49 +1166,65 @@
       "id": "hummus",
       "name": "Hummus",
       "unit": "g",
-      "tags": ["legume"]
+      "tags": [
+        "legume"
+      ]
     },
     {
       "id": "riso-basmati",
       "name": "Riso basmati (crudo)",
       "unit": "g",
-      "tags": ["cereali"]
+      "tags": [
+        "cereali"
+      ]
     },
     {
       "id": "fagiolini",
       "name": "Fagiolini",
       "unit": "g",
-      "tags": ["verdura"]
+      "tags": [
+        "verdura"
+      ]
     },
     {
       "id": "pasta-integrale",
       "name": "Pasta integrale (cruda)",
       "unit": "g",
-      "tags": ["cereali"]
+      "tags": [
+        "cereali"
+      ]
     },
     {
       "id": "farro",
       "name": "Farro (crudo)",
       "unit": "g",
-      "tags": ["cereali"]
+      "tags": [
+        "cereali"
+      ]
     },
     {
       "id": "peperoni",
       "name": "Peperoni",
       "unit": "g",
-      "tags": ["verdura"]
+      "tags": [
+        "verdura"
+      ]
     },
     {
       "id": "cous-cous",
       "name": "Cous cous (crudo)",
       "unit": "g",
-      "tags": ["cereali"]
+      "tags": [
+        "cereali"
+      ]
     },
     {
       "id": "gnocchi",
       "name": "Gnocchi di patate",
       "unit": "g",
-      "tags": ["cereali"]
+      "tags": [
+        "cereali"
+      ]
     },
     {
       "id": "pesto",
@@ -971,13 +1235,17 @@
       "id": "gamberi",
       "name": "Gamberi",
       "unit": "g",
-      "tags": ["pesce"]
+      "tags": [
+        "pesce"
+      ]
     },
     {
       "id": "funghi",
       "name": "Funghi champignon",
       "unit": "g",
-      "tags": ["verdura"]
+      "tags": [
+        "verdura"
+      ]
     },
     {
       "id": "tofu",
@@ -988,7 +1256,9 @@
       "id": "edamame",
       "name": "Edamame",
       "unit": "g",
-      "tags": ["legume"]
+      "tags": [
+        "legume"
+      ]
     },
     {
       "id": "patate-dolci",
@@ -999,7 +1269,10 @@
       "id": "broccoli",
       "name": "Broccoli",
       "unit": "g",
-      "tags": ["verdura", "cavolo"]
+      "tags": [
+        "verdura",
+        "cavolo"
+      ]
     },
     {
       "id": "arrosto-maiale",
@@ -1010,18 +1283,37 @@
       "id": "sgombro",
       "name": "Sgombro al naturale",
       "unit": "g",
-      "tags": ["pesce"]
+      "tags": [
+        "pesce"
+      ]
     },
     {
       "id": "albume",
       "name": "Albume d'uovo",
       "unit": "g"
+    },
+    {
+      "id": "milk-pro",
+      "name": "Bufino Milk Pro al cacao (bevanda proteica)",
+      "unit": "pz",
+      "tags": [
+        "latticini"
+      ],
+      "nutrition": {
+        "kcal": 170,
+        "p": 22,
+        "c": 16,
+        "f": 2,
+        "sugar": 14
+      }
     }
   ],
   "meals": [
     {
       "id": "col-lm",
-      "slots": ["colazione"],
+      "slots": [
+        "colazione"
+      ],
       "title": "Latte e muesli",
       "portions": [
         {
@@ -1041,7 +1333,9 @@
     },
     {
       "id": "col-cf",
-      "slots": ["colazione"],
+      "slots": [
+        "colazione"
+      ],
       "title": "Caffellatte e fette biscottate",
       "portions": [
         {
@@ -1061,7 +1355,9 @@
     },
     {
       "id": "col-cb",
-      "slots": ["colazione"],
+      "slots": [
+        "colazione"
+      ],
       "title": "Caffellatte e biscotti",
       "portions": [
         {
@@ -1077,7 +1373,9 @@
     },
     {
       "id": "sp1-uova",
-      "slots": ["spuntino1"],
+      "slots": [
+        "spuntino1"
+      ],
       "title": "Panino con uova sode",
       "portions": [
         {
@@ -1097,7 +1395,9 @@
     },
     {
       "id": "sp1-affettato",
-      "slots": ["spuntino1"],
+      "slots": [
+        "spuntino1"
+      ],
       "title": "Panino con affettato",
       "portions": [
         {
@@ -1117,7 +1417,9 @@
     },
     {
       "id": "sp2-mandorle",
-      "slots": ["spuntino2"],
+      "slots": [
+        "spuntino2"
+      ],
       "title": "Yogurt greco, muesli e mandorle",
       "portions": [
         {
@@ -1136,7 +1438,9 @@
     },
     {
       "id": "sp2-noci",
-      "slots": ["spuntino2"],
+      "slots": [
+        "spuntino2"
+      ],
       "title": "Yogurt greco, muesli e noci",
       "portions": [
         {
@@ -1155,7 +1459,9 @@
     },
     {
       "id": "sp2-nocciole",
-      "slots": ["spuntino2"],
+      "slots": [
+        "spuntino2"
+      ],
       "title": "Yogurt greco, muesli e nocciole",
       "portions": [
         {
@@ -1174,7 +1480,9 @@
     },
     {
       "id": "sp2-mista",
-      "slots": ["spuntino2"],
+      "slots": [
+        "spuntino2"
+      ],
       "title": "Yogurt greco, muesli e frutta secca",
       "portions": [
         {
@@ -1193,7 +1501,9 @@
     },
     {
       "id": "post-shake",
-      "slots": ["post"],
+      "slots": [
+        "post"
+      ],
       "title": "Shake post-allenamento",
       "portions": [
         {
@@ -1218,7 +1528,9 @@
     },
     {
       "id": "pr-pasta-tonno",
-      "slots": ["pranzo"],
+      "slots": [
+        "pranzo"
+      ],
       "title": "Pasta al pomodoro con tonno",
       "portions": [
         {
@@ -1242,7 +1554,9 @@
     },
     {
       "id": "pr-pasta-lenticchie",
-      "slots": ["pranzo"],
+      "slots": [
+        "pranzo"
+      ],
       "title": "Pasta e lenticchie",
       "portions": [
         {
@@ -1262,7 +1576,9 @@
     },
     {
       "id": "pr-riso-pomodoro",
-      "slots": ["pranzo"],
+      "slots": [
+        "pranzo"
+      ],
       "title": "Riso al pomodoro",
       "portions": [
         {
@@ -1281,7 +1597,9 @@
     },
     {
       "id": "pr-pasta-patate",
-      "slots": ["pranzo"],
+      "slots": [
+        "pranzo"
+      ],
       "title": "Pasta e patate",
       "portions": [
         {
@@ -1297,11 +1615,15 @@
           "qty": 10
         }
       ],
-      "notes": ["Senza formaggio."]
+      "notes": [
+        "Senza formaggio."
+      ]
     },
     {
       "id": "pr-pasta-uova-pancetta",
-      "slots": ["pranzo"],
+      "slots": [
+        "pranzo"
+      ],
       "title": "Pasta con uova e pancetta",
       "portions": [
         {
@@ -1320,7 +1642,9 @@
     },
     {
       "id": "pr-spaghetti-lupini",
-      "slots": ["pranzo"],
+      "slots": [
+        "pranzo"
+      ],
       "title": "Spaghetti con lupini",
       "portions": [
         {
@@ -1338,11 +1662,16 @@
           "qty": 10
         }
       ],
-      "notes": ["In bianco o rosé.", "I lupini sono le vongole lupino: contano come pesce."]
+      "notes": [
+        "In bianco o rosé.",
+        "I lupini sono le vongole lupino: contano come pesce."
+      ]
     },
     {
       "id": "pr-riso-spinaci",
-      "slots": ["pranzo"],
+      "slots": [
+        "pranzo"
+      ],
       "title": "Riso e spinaci",
       "portions": [
         {
@@ -1361,7 +1690,9 @@
     },
     {
       "id": "pr-pasta-fagioli",
-      "slots": ["pranzo"],
+      "slots": [
+        "pranzo"
+      ],
       "title": "Pasta e fagioli",
       "portions": [
         {
@@ -1381,7 +1712,9 @@
     },
     {
       "id": "pr-riso-verza",
-      "slots": ["pranzo"],
+      "slots": [
+        "pranzo"
+      ],
       "title": "Riso e verza",
       "portions": [
         {
@@ -1400,7 +1733,9 @@
     },
     {
       "id": "pr-pasta-macinato",
-      "slots": ["pranzo"],
+      "slots": [
+        "pranzo"
+      ],
       "title": "Pasta al sugo con carne macinata",
       "portions": [
         {
@@ -1423,7 +1758,9 @@
     },
     {
       "id": "pr-pasta-ceci",
-      "slots": ["pranzo"],
+      "slots": [
+        "pranzo"
+      ],
       "title": "Pasta e ceci",
       "portions": [
         {
@@ -1443,7 +1780,9 @@
     },
     {
       "id": "pr-brodo-tortellini",
-      "slots": ["pranzo"],
+      "slots": [
+        "pranzo"
+      ],
       "extra": true,
       "title": "Tortellini in brodo di carne",
       "portions": [
@@ -1457,11 +1796,15 @@
           "qty": 400
         }
       ],
-      "notes": ["Sconsigliato nei giorni con legumi."]
+      "notes": [
+        "Sconsigliato nei giorni con legumi."
+      ]
     },
     {
       "id": "pr-brodo-tagliolini",
-      "slots": ["pranzo"],
+      "slots": [
+        "pranzo"
+      ],
       "extra": true,
       "title": "Tagliolini in brodo di carne",
       "portions": [
@@ -1477,7 +1820,9 @@
     },
     {
       "id": "pr-minestrone",
-      "slots": ["pranzo"],
+      "slots": [
+        "pranzo"
+      ],
       "extra": true,
       "title": "Minestrone di verdure",
       "portions": [
@@ -1500,14 +1845,20 @@
           "qty": 10
         }
       ],
-      "notes": ["Il Parmigiano è naturalmente senza lattosio."]
+      "notes": [
+        "Il Parmigiano è naturalmente senza lattosio."
+      ]
     },
     {
       "id": "pr-minestrone-legumi",
-      "slots": ["pranzo"],
+      "slots": [
+        "pranzo"
+      ],
       "extra": true,
       "title": "Minestrone con legumi",
-      "tags": ["legume"],
+      "tags": [
+        "legume"
+      ],
       "portions": [
         {
           "food": "minestrone",
@@ -1528,11 +1879,15 @@
           "qty": 10
         }
       ],
-      "notes": ["Con legumi o cavolo vale la regola dei legumi."]
+      "notes": [
+        "Con legumi o cavolo vale la regola dei legumi."
+      ]
     },
     {
       "id": "ce-pollo-insalata-carote",
-      "slots": ["cena"],
+      "slots": [
+        "cena"
+      ],
       "title": "Petto di pollo, insalata e carote",
       "portions": [
         {
@@ -1559,7 +1914,9 @@
     },
     {
       "id": "ce-pollo-spinaci-carote",
-      "slots": ["cena"],
+      "slots": [
+        "cena"
+      ],
       "title": "Petto di pollo, spinaci e carote",
       "portions": [
         {
@@ -1586,7 +1943,9 @@
     },
     {
       "id": "ce-tacchino-insalata-carote",
-      "slots": ["cena"],
+      "slots": [
+        "cena"
+      ],
       "title": "Petto di tacchino, insalata e carote",
       "portions": [
         {
@@ -1613,7 +1972,9 @@
     },
     {
       "id": "ce-cotoletta-insalata-carote",
-      "slots": ["cena"],
+      "slots": [
+        "cena"
+      ],
       "title": "Cotoletta di pollo al forno, insalata e carote",
       "portions": [
         {
@@ -1641,7 +2002,9 @@
     },
     {
       "id": "ce-hamburger-insalata-carote",
-      "slots": ["cena"],
+      "slots": [
+        "cena"
+      ],
       "title": "Hamburger di manzo, insalata e carote",
       "portions": [
         {
@@ -1668,7 +2031,9 @@
     },
     {
       "id": "ce-vitello-spinaci-carote",
-      "slots": ["cena"],
+      "slots": [
+        "cena"
+      ],
       "title": "Fettina di vitello, spinaci e carote",
       "portions": [
         {
@@ -1695,7 +2060,9 @@
     },
     {
       "id": "ce-salsicce-friarielli",
-      "slots": ["cena"],
+      "slots": [
+        "cena"
+      ],
       "title": "Salsicce e friarielli",
       "portions": [
         {
@@ -1720,7 +2087,9 @@
     },
     {
       "id": "ce-frittata-insalata-carote",
-      "slots": ["cena"],
+      "slots": [
+        "cena"
+      ],
       "title": "Frittata, insalata e carote",
       "portions": [
         {
@@ -1747,7 +2116,9 @@
     },
     {
       "id": "ce-orata-patate-insalata",
-      "slots": ["cena"],
+      "slots": [
+        "cena"
+      ],
       "title": "Orata o spigola, patate e insalata",
       "portions": [
         {
@@ -1770,7 +2141,9 @@
     },
     {
       "id": "ce-merluzzo-patate-insalata",
-      "slots": ["cena"],
+      "slots": [
+        "cena"
+      ],
       "title": "Merluzzo, patate e insalata",
       "portions": [
         {
@@ -1793,7 +2166,9 @@
     },
     {
       "id": "ce-merluzzo-patate-spinaci",
-      "slots": ["cena"],
+      "slots": [
+        "cena"
+      ],
       "title": "Merluzzo, patate e spinaci",
       "portions": [
         {
@@ -1816,7 +2191,9 @@
     },
     {
       "id": "ce-salmone-spinaci",
-      "slots": ["cena"],
+      "slots": [
+        "cena"
+      ],
       "title": "Salmone e spinaci",
       "portions": [
         {
@@ -1839,7 +2216,9 @@
     },
     {
       "id": "ce-salmone-insalata-carote",
-      "slots": ["cena"],
+      "slots": [
+        "cena"
+      ],
       "title": "Salmone, insalata e carote",
       "portions": [
         {
@@ -1866,7 +2245,9 @@
     },
     {
       "id": "ce-lesso-manzo",
-      "slots": ["cena"],
+      "slots": [
+        "cena"
+      ],
       "extra": true,
       "title": "Lesso di manzo con 2 contorni",
       "portions": [
@@ -1898,7 +2279,9 @@
     },
     {
       "id": "ce-lesso-pollo",
-      "slots": ["cena"],
+      "slots": [
+        "cena"
+      ],
       "extra": true,
       "title": "Lesso di pollo con 2 contorni",
       "portions": [
@@ -1930,7 +2313,9 @@
     },
     {
       "id": "col-avena-yogurt",
-      "slots": ["colazione"],
+      "slots": [
+        "colazione"
+      ],
       "title": "Porridge d'avena con yogurt greco e frutti di bosco",
       "portions": [
         {
@@ -1954,7 +2339,9 @@
     },
     {
       "id": "col-yogurt-muesli",
-      "slots": ["colazione"],
+      "slots": [
+        "colazione"
+      ],
       "title": "Yogurt greco, muesli e banana",
       "portions": [
         {
@@ -1974,7 +2361,9 @@
     },
     {
       "id": "col-pane-uova",
-      "slots": ["colazione"],
+      "slots": [
+        "colazione"
+      ],
       "title": "Toast integrale con uova strapazzate e frutta",
       "portions": [
         {
@@ -1994,7 +2383,9 @@
     },
     {
       "id": "col-fette-miele",
-      "slots": ["colazione"],
+      "slots": [
+        "colazione"
+      ],
       "title": "Latte, fette biscottate e miele",
       "portions": [
         {
@@ -2014,7 +2405,9 @@
     },
     {
       "id": "col-shake",
-      "slots": ["colazione"],
+      "slots": [
+        "colazione"
+      ],
       "title": "Shake proteico con avena e banana",
       "portions": [
         {
@@ -2038,7 +2431,9 @@
     },
     {
       "id": "col-pane-bresaola",
-      "slots": ["colazione"],
+      "slots": [
+        "colazione"
+      ],
       "title": "Pane integrale, bresaola e frutta",
       "portions": [
         {
@@ -2058,7 +2453,10 @@
     },
     {
       "id": "sp-yogurt-frutta",
-      "slots": ["spuntino1", "spuntino2"],
+      "slots": [
+        "spuntino1",
+        "spuntino2"
+      ],
       "title": "Yogurt greco e frutta",
       "portions": [
         {
@@ -2074,7 +2472,10 @@
     },
     {
       "id": "sp-pane-bresaola",
-      "slots": ["spuntino1", "spuntino2"],
+      "slots": [
+        "spuntino1",
+        "spuntino2"
+      ],
       "title": "Panino integrale con bresaola",
       "portions": [
         {
@@ -2090,7 +2491,9 @@
     },
     {
       "id": "sp-pane-tonno",
-      "slots": ["spuntino1"],
+      "slots": [
+        "spuntino1"
+      ],
       "title": "Panino con tonno e pomodoro",
       "portions": [
         {
@@ -2110,7 +2513,9 @@
     },
     {
       "id": "sp-piadina-tacchino",
-      "slots": ["spuntino1"],
+      "slots": [
+        "spuntino1"
+      ],
       "title": "Piadina con fesa di tacchino",
       "portions": [
         {
@@ -2126,7 +2531,10 @@
     },
     {
       "id": "sp-barretta",
-      "slots": ["spuntino1", "spuntino2"],
+      "slots": [
+        "spuntino1",
+        "spuntino2"
+      ],
       "title": "Barretta proteica e frutta",
       "portions": [
         {
@@ -2142,7 +2550,9 @@
     },
     {
       "id": "sp-yogurt-cioccolato",
-      "slots": ["spuntino2"],
+      "slots": [
+        "spuntino2"
+      ],
       "title": "Yogurt greco, frutti di bosco e cioccolato fondente",
       "portions": [
         {
@@ -2162,7 +2572,10 @@
     },
     {
       "id": "sp-hummus",
-      "slots": ["spuntino1", "spuntino2"],
+      "slots": [
+        "spuntino1",
+        "spuntino2"
+      ],
       "title": "Pane integrale e hummus",
       "portions": [
         {
@@ -2178,7 +2591,9 @@
     },
     {
       "id": "sp-shake",
-      "slots": ["spuntino2"],
+      "slots": [
+        "spuntino2"
+      ],
       "title": "Shake proteico e frutta secca",
       "portions": [
         {
@@ -2198,7 +2613,9 @@
     },
     {
       "id": "post-shake-latte",
-      "slots": ["post"],
+      "slots": [
+        "post"
+      ],
       "title": "Shake con latte e avena",
       "portions": [
         {
@@ -2222,7 +2639,9 @@
     },
     {
       "id": "post-yogurt",
-      "slots": ["post"],
+      "slots": [
+        "post"
+      ],
       "title": "Yogurt greco, banana e miele (senza shaker)",
       "portions": [
         {
@@ -2246,7 +2665,9 @@
     },
     {
       "id": "post-pane-bresaola",
-      "slots": ["post"],
+      "slots": [
+        "post"
+      ],
       "title": "Panino con bresaola e banana (senza shaker)",
       "portions": [
         {
@@ -2270,7 +2691,10 @@
     },
     {
       "id": "pr-riso-pollo-fagiolini",
-      "slots": ["pranzo", "cena"],
+      "slots": [
+        "pranzo",
+        "cena"
+      ],
       "title": "Riso basmati, pollo e fagiolini",
       "portions": [
         {
@@ -2294,7 +2718,9 @@
     },
     {
       "id": "pr-pasta-tonno-pomodorini",
-      "slots": ["pranzo"],
+      "slots": [
+        "pranzo"
+      ],
       "title": "Pasta integrale, tonno e pomodorini",
       "portions": [
         {
@@ -2318,7 +2744,9 @@
     },
     {
       "id": "pr-farro-tonno",
-      "slots": ["pranzo"],
+      "slots": [
+        "pranzo"
+      ],
       "title": "Insalata di farro, tonno, pomodori e peperoni",
       "portions": [
         {
@@ -2346,7 +2774,9 @@
     },
     {
       "id": "pr-cous-cous-ceci",
-      "slots": ["pranzo"],
+      "slots": [
+        "pranzo"
+      ],
       "title": "Cous cous con ceci e peperoni",
       "portions": [
         {
@@ -2370,7 +2800,9 @@
     },
     {
       "id": "pr-gnocchi-pomodoro",
-      "slots": ["pranzo"],
+      "slots": [
+        "pranzo"
+      ],
       "title": "Gnocchi al pomodoro e parmigiano",
       "portions": [
         {
@@ -2394,7 +2826,9 @@
     },
     {
       "id": "pr-pasta-pesto-pollo",
-      "slots": ["pranzo"],
+      "slots": [
+        "pranzo"
+      ],
       "title": "Pasta al pesto con pollo",
       "portions": [
         {
@@ -2414,7 +2848,9 @@
     },
     {
       "id": "pr-pasta-gamberi",
-      "slots": ["pranzo"],
+      "slots": [
+        "pranzo"
+      ],
       "title": "Pasta con gamberi e pomodorini",
       "portions": [
         {
@@ -2438,7 +2874,9 @@
     },
     {
       "id": "pr-pasta-funghi-tacchino",
-      "slots": ["pranzo"],
+      "slots": [
+        "pranzo"
+      ],
       "title": "Pasta, funghi e petto di tacchino",
       "portions": [
         {
@@ -2462,7 +2900,10 @@
     },
     {
       "id": "pr-bowl-tofu",
-      "slots": ["pranzo", "cena"],
+      "slots": [
+        "pranzo",
+        "cena"
+      ],
       "title": "Bowl di riso, tofu ed edamame",
       "portions": [
         {
@@ -2490,7 +2931,9 @@
     },
     {
       "id": "pr-riso-salmone",
-      "slots": ["pranzo"],
+      "slots": [
+        "pranzo"
+      ],
       "title": "Riso, salmone e spinaci",
       "portions": [
         {
@@ -2514,7 +2957,9 @@
     },
     {
       "id": "ce-tacchino-patate-dolci",
-      "slots": ["cena"],
+      "slots": [
+        "cena"
+      ],
       "title": "Tacchino, patate dolci e broccoli",
       "portions": [
         {
@@ -2538,7 +2983,9 @@
     },
     {
       "id": "ce-maiale-fagiolini",
-      "slots": ["cena"],
+      "slots": [
+        "cena"
+      ],
       "title": "Lonza di maiale, fagiolini e pane",
       "portions": [
         {
@@ -2562,7 +3009,9 @@
     },
     {
       "id": "ce-sgombro-insalata",
-      "slots": ["cena"],
+      "slots": [
+        "cena"
+      ],
       "title": "Sgombro, insalata, pomodori e pane",
       "portions": [
         {
@@ -2590,7 +3039,9 @@
     },
     {
       "id": "ce-omelette-funghi",
-      "slots": ["cena"],
+      "slots": [
+        "cena"
+      ],
       "title": "Omelette con albumi e funghi, pane",
       "portions": [
         {
@@ -2618,7 +3069,9 @@
     },
     {
       "id": "ce-bresaola-insalata",
-      "slots": ["cena"],
+      "slots": [
+        "cena"
+      ],
       "title": "Bresaola, insalata, pomodori e pane",
       "portions": [
         {
@@ -2646,7 +3099,9 @@
     },
     {
       "id": "ce-gamberi-patate",
-      "slots": ["cena"],
+      "slots": [
+        "cena"
+      ],
       "title": "Gamberi, patate e insalata",
       "portions": [
         {
@@ -2670,7 +3125,9 @@
     },
     {
       "id": "ce-salmone-patate-dolci",
-      "slots": ["cena"],
+      "slots": [
+        "cena"
+      ],
       "title": "Salmone, patate dolci e broccoli",
       "portions": [
         {
@@ -2694,7 +3151,9 @@
     },
     {
       "id": "ce-pollo-peperoni",
-      "slots": ["cena"],
+      "slots": [
+        "cena"
+      ],
       "title": "Pollo con peperoni e pane",
       "portions": [
         {
@@ -2715,6 +3174,94 @@
         }
       ],
       "extra": true
+    },
+    {
+      "id": "sp2-milkpro",
+      "slots": [
+        "spuntino2"
+      ],
+      "title": "Milk Pro al cacao",
+      "portions": [
+        {
+          "food": "milk-pro",
+          "qty": 1,
+          "note": "1 bottiglia"
+        }
+      ]
+    },
+    {
+      "id": "sp2-milkpro-frutta",
+      "slots": [
+        "spuntino2"
+      ],
+      "title": "Milk Pro al cacao e frutta",
+      "portions": [
+        {
+          "food": "milk-pro",
+          "qty": 1,
+          "note": "1 bottiglia"
+        },
+        {
+          "food": "frutta",
+          "qty": 150
+        }
+      ]
+    },
+    {
+      "id": "sp2-milkpro-mandorle",
+      "slots": [
+        "spuntino2"
+      ],
+      "title": "Milk Pro al cacao e mandorle",
+      "portions": [
+        {
+          "food": "milk-pro",
+          "qty": 1,
+          "note": "1 bottiglia"
+        },
+        {
+          "food": "mandorle",
+          "qty": 20
+        }
+      ]
+    },
+    {
+      "id": "sp2-milkpro-fette",
+      "slots": [
+        "spuntino2"
+      ],
+      "title": "Milk Pro al cacao e fette biscottate",
+      "portions": [
+        {
+          "food": "milk-pro",
+          "qty": 1,
+          "note": "1 bottiglia"
+        },
+        {
+          "food": "fette-biscottate",
+          "qty": 20,
+          "note": "2 fette"
+        }
+      ]
+    },
+    {
+      "id": "sp2-milkpro-banana",
+      "slots": [
+        "spuntino2"
+      ],
+      "title": "Milk Pro al cacao e banana",
+      "portions": [
+        {
+          "food": "milk-pro",
+          "qty": 1,
+          "note": "1 bottiglia"
+        },
+        {
+          "food": "banana",
+          "qty": 120,
+          "note": "1 banana"
+        }
+      ]
     }
   ],
   "schedule": {
@@ -2726,9 +3273,16 @@
             "colazione": "col-cf",
             "spuntino1": "sp1-uova",
             "pranzo": "pr-pasta-fagioli",
-            "spuntino2": "sp2-noci",
+            "spuntino2": "sp2-milkpro",
             "cena": "ce-pollo-spinaci-carote",
             "post": "post-shake"
+          },
+          "alternatives": {
+            "spuntino2": [
+              "sp2-milkpro-frutta",
+              "sp2-milkpro-mandorle",
+              "sp2-noci"
+            ]
           }
         },
         {
@@ -2736,9 +3290,16 @@
             "colazione": "col-lm",
             "spuntino1": "sp1-uova",
             "pranzo": "pr-riso-verza",
-            "spuntino2": "sp2-mandorle",
+            "spuntino2": "sp2-milkpro",
             "cena": "ce-merluzzo-patate-insalata",
             "post": "post-shake"
+          },
+          "alternatives": {
+            "spuntino2": [
+              "sp2-milkpro-frutta",
+              "sp2-milkpro-mandorle",
+              "sp2-mandorle"
+            ]
           }
         },
         {
@@ -2746,9 +3307,16 @@
             "colazione": "col-cb",
             "spuntino1": "sp1-uova",
             "pranzo": "pr-pasta-macinato",
-            "spuntino2": "sp2-mista",
+            "spuntino2": "sp2-milkpro",
             "cena": "ce-cotoletta-insalata-carote",
             "post": "post-shake"
+          },
+          "alternatives": {
+            "spuntino2": [
+              "sp2-milkpro-frutta",
+              "sp2-milkpro-mandorle",
+              "sp2-mista"
+            ]
           }
         },
         {
@@ -2756,9 +3324,16 @@
             "colazione": "col-lm",
             "spuntino1": "sp1-uova",
             "pranzo": "pr-pasta-ceci",
-            "spuntino2": "sp2-noci",
+            "spuntino2": "sp2-milkpro",
             "cena": "ce-salmone-spinaci",
             "post": "post-shake"
+          },
+          "alternatives": {
+            "spuntino2": [
+              "sp2-milkpro-frutta",
+              "sp2-milkpro-mandorle",
+              "sp2-noci"
+            ]
           }
         },
         {
@@ -2766,12 +3341,19 @@
             "colazione": "col-cf",
             "spuntino1": "sp1-uova",
             "pranzo": "pr-pasta-tonno",
-            "spuntino2": "sp2-mandorle",
+            "spuntino2": "sp2-milkpro",
             "cena": "ce-salsicce-friarielli",
             "post": "post-shake"
           },
           "alternatives": {
-            "pranzo": ["pr-spaghetti-lupini"]
+            "pranzo": [
+              "pr-spaghetti-lupini"
+            ],
+            "spuntino2": [
+              "sp2-milkpro-frutta",
+              "sp2-milkpro-mandorle",
+              "sp2-mandorle"
+            ]
           }
         },
         {
@@ -2779,9 +3361,16 @@
             "colazione": "col-cb",
             "spuntino1": "sp1-uova",
             "pranzo": "pr-pasta-patate",
-            "spuntino2": "sp2-noci",
+            "spuntino2": "sp2-milkpro",
             "cena": "libero",
             "post": "post-shake"
+          },
+          "alternatives": {
+            "spuntino2": [
+              "sp2-milkpro-frutta",
+              "sp2-milkpro-mandorle",
+              "sp2-noci"
+            ]
           }
         },
         {
@@ -2789,9 +3378,16 @@
             "colazione": "col-lm",
             "spuntino1": "sp1-uova",
             "pranzo": "libero",
-            "spuntino2": "sp2-mista",
+            "spuntino2": "sp2-milkpro",
             "cena": "libero",
             "post": "post-shake"
+          },
+          "alternatives": {
+            "spuntino2": [
+              "sp2-milkpro-frutta",
+              "sp2-milkpro-mandorle",
+              "sp2-mista"
+            ]
           }
         }
       ],
@@ -2801,9 +3397,16 @@
             "colazione": "col-lm",
             "spuntino1": "sp1-uova",
             "pranzo": "pr-pasta-tonno",
-            "spuntino2": "sp2-mandorle",
+            "spuntino2": "sp2-milkpro",
             "cena": "ce-pollo-insalata-carote",
             "post": "post-shake"
+          },
+          "alternatives": {
+            "spuntino2": [
+              "sp2-milkpro-frutta",
+              "sp2-milkpro-mandorle",
+              "sp2-mandorle"
+            ]
           }
         },
         {
@@ -2811,9 +3414,16 @@
             "colazione": "col-cf",
             "spuntino1": "sp1-uova",
             "pranzo": "pr-pasta-lenticchie",
-            "spuntino2": "sp2-noci",
+            "spuntino2": "sp2-milkpro",
             "cena": "ce-orata-patate-insalata",
             "post": "post-shake"
+          },
+          "alternatives": {
+            "spuntino2": [
+              "sp2-milkpro-frutta",
+              "sp2-milkpro-mandorle",
+              "sp2-noci"
+            ]
           }
         },
         {
@@ -2821,9 +3431,16 @@
             "colazione": "col-cb",
             "spuntino1": "sp1-uova",
             "pranzo": "pr-riso-pomodoro",
-            "spuntino2": "sp2-mista",
+            "spuntino2": "sp2-milkpro",
             "cena": "ce-hamburger-insalata-carote",
             "post": "post-shake"
+          },
+          "alternatives": {
+            "spuntino2": [
+              "sp2-milkpro-frutta",
+              "sp2-milkpro-mandorle",
+              "sp2-mista"
+            ]
           }
         },
         {
@@ -2831,9 +3448,16 @@
             "colazione": "col-lm",
             "spuntino1": "sp1-uova",
             "pranzo": "pr-pasta-patate",
-            "spuntino2": "sp2-mandorle",
+            "spuntino2": "sp2-milkpro",
             "cena": "ce-salmone-spinaci",
             "post": "post-shake"
+          },
+          "alternatives": {
+            "spuntino2": [
+              "sp2-milkpro-frutta",
+              "sp2-milkpro-mandorle",
+              "sp2-mandorle"
+            ]
           }
         },
         {
@@ -2841,12 +3465,19 @@
             "colazione": "col-cf",
             "spuntino1": "sp1-uova",
             "pranzo": "pr-pasta-uova-pancetta",
-            "spuntino2": "sp2-noci",
+            "spuntino2": "sp2-milkpro",
             "cena": "ce-tacchino-insalata-carote",
             "post": "post-shake"
           },
           "alternatives": {
-            "pranzo": ["pr-spaghetti-lupini"]
+            "pranzo": [
+              "pr-spaghetti-lupini"
+            ],
+            "spuntino2": [
+              "sp2-milkpro-frutta",
+              "sp2-milkpro-mandorle",
+              "sp2-noci"
+            ]
           }
         },
         {
@@ -2854,9 +3485,16 @@
             "colazione": "col-cb",
             "spuntino1": "sp1-uova",
             "pranzo": "pr-riso-spinaci",
-            "spuntino2": "sp2-mandorle",
+            "spuntino2": "sp2-milkpro",
             "cena": "libero",
             "post": "post-shake"
+          },
+          "alternatives": {
+            "spuntino2": [
+              "sp2-milkpro-frutta",
+              "sp2-milkpro-mandorle",
+              "sp2-mandorle"
+            ]
           }
         },
         {
@@ -2864,9 +3502,16 @@
             "colazione": "col-lm",
             "spuntino1": "sp1-uova",
             "pranzo": "libero",
-            "spuntino2": "sp2-mista",
+            "spuntino2": "sp2-milkpro",
             "cena": "libero",
             "post": "post-shake"
+          },
+          "alternatives": {
+            "spuntino2": [
+              "sp2-milkpro-frutta",
+              "sp2-milkpro-mandorle",
+              "sp2-mista"
+            ]
           }
         }
       ],
@@ -2876,9 +3521,16 @@
             "colazione": "col-cb",
             "spuntino1": "sp1-uova",
             "pranzo": "pr-riso-spinaci",
-            "spuntino2": "sp2-mandorle",
+            "spuntino2": "sp2-milkpro",
             "cena": "ce-tacchino-insalata-carote",
             "post": "post-shake"
+          },
+          "alternatives": {
+            "spuntino2": [
+              "sp2-milkpro-frutta",
+              "sp2-milkpro-mandorle",
+              "sp2-mandorle"
+            ]
           }
         },
         {
@@ -2886,9 +3538,16 @@
             "colazione": "col-lm",
             "spuntino1": "sp1-uova",
             "pranzo": "pr-pasta-lenticchie",
-            "spuntino2": "sp2-noci",
+            "spuntino2": "sp2-milkpro",
             "cena": "ce-orata-patate-insalata",
             "post": "post-shake"
+          },
+          "alternatives": {
+            "spuntino2": [
+              "sp2-milkpro-frutta",
+              "sp2-milkpro-mandorle",
+              "sp2-noci"
+            ]
           }
         },
         {
@@ -2896,9 +3555,16 @@
             "colazione": "col-cf",
             "spuntino1": "sp1-uova",
             "pranzo": "pr-pasta-tonno",
-            "spuntino2": "sp2-mista",
+            "spuntino2": "sp2-milkpro",
             "cena": "ce-vitello-spinaci-carote",
             "post": "post-shake"
+          },
+          "alternatives": {
+            "spuntino2": [
+              "sp2-milkpro-frutta",
+              "sp2-milkpro-mandorle",
+              "sp2-mista"
+            ]
           }
         },
         {
@@ -2906,9 +3572,16 @@
             "colazione": "col-lm",
             "spuntino1": "sp1-uova",
             "pranzo": "pr-pasta-patate",
-            "spuntino2": "sp2-mandorle",
+            "spuntino2": "sp2-milkpro",
             "cena": "ce-frittata-insalata-carote",
             "post": "post-shake"
+          },
+          "alternatives": {
+            "spuntino2": [
+              "sp2-milkpro-frutta",
+              "sp2-milkpro-mandorle",
+              "sp2-mandorle"
+            ]
           }
         },
         {
@@ -2916,12 +3589,19 @@
             "colazione": "col-cb",
             "spuntino1": "sp1-uova",
             "pranzo": "pr-pasta-ceci",
-            "spuntino2": "sp2-noci",
+            "spuntino2": "sp2-milkpro",
             "cena": "ce-salmone-insalata-carote",
             "post": "post-shake"
           },
           "alternatives": {
-            "pranzo": ["pr-spaghetti-lupini"]
+            "pranzo": [
+              "pr-spaghetti-lupini"
+            ],
+            "spuntino2": [
+              "sp2-milkpro-frutta",
+              "sp2-milkpro-mandorle",
+              "sp2-noci"
+            ]
           }
         },
         {
@@ -2929,9 +3609,16 @@
             "colazione": "col-cf",
             "spuntino1": "sp1-uova",
             "pranzo": "pr-riso-pomodoro",
-            "spuntino2": "sp2-mandorle",
+            "spuntino2": "sp2-milkpro",
             "cena": "libero",
             "post": "post-shake"
+          },
+          "alternatives": {
+            "spuntino2": [
+              "sp2-milkpro-frutta",
+              "sp2-milkpro-mandorle",
+              "sp2-mandorle"
+            ]
           }
         },
         {
@@ -2939,9 +3626,16 @@
             "colazione": "col-lm",
             "spuntino1": "sp1-uova",
             "pranzo": "libero",
-            "spuntino2": "sp2-mista",
+            "spuntino2": "sp2-milkpro",
             "cena": "libero",
             "post": "post-shake"
+          },
+          "alternatives": {
+            "spuntino2": [
+              "sp2-milkpro-frutta",
+              "sp2-milkpro-mandorle",
+              "sp2-mista"
+            ]
           }
         }
       ],
@@ -2951,9 +3645,16 @@
             "colazione": "col-lm",
             "spuntino1": "sp1-uova",
             "pranzo": "pr-pasta-fagioli",
-            "spuntino2": "sp2-mandorle",
+            "spuntino2": "sp2-milkpro",
             "cena": "ce-pollo-insalata-carote",
             "post": "post-shake"
+          },
+          "alternatives": {
+            "spuntino2": [
+              "sp2-milkpro-frutta",
+              "sp2-milkpro-mandorle",
+              "sp2-mandorle"
+            ]
           }
         },
         {
@@ -2961,9 +3662,16 @@
             "colazione": "col-cb",
             "spuntino1": "sp1-uova",
             "pranzo": "pr-riso-verza",
-            "spuntino2": "sp2-noci",
+            "spuntino2": "sp2-milkpro",
             "cena": "ce-merluzzo-patate-spinaci",
             "post": "post-shake"
+          },
+          "alternatives": {
+            "spuntino2": [
+              "sp2-milkpro-frutta",
+              "sp2-milkpro-mandorle",
+              "sp2-noci"
+            ]
           }
         },
         {
@@ -2971,9 +3679,16 @@
             "colazione": "col-lm",
             "spuntino1": "sp1-uova",
             "pranzo": "pr-pasta-macinato",
-            "spuntino2": "sp2-mista",
+            "spuntino2": "sp2-milkpro",
             "cena": "ce-tacchino-insalata-carote",
             "post": "post-shake"
+          },
+          "alternatives": {
+            "spuntino2": [
+              "sp2-milkpro-frutta",
+              "sp2-milkpro-mandorle",
+              "sp2-mista"
+            ]
           }
         },
         {
@@ -2981,9 +3696,16 @@
             "colazione": "col-cf",
             "spuntino1": "sp1-uova",
             "pranzo": "pr-pasta-tonno",
-            "spuntino2": "sp2-mandorle",
+            "spuntino2": "sp2-milkpro",
             "cena": "ce-salsicce-friarielli",
             "post": "post-shake"
+          },
+          "alternatives": {
+            "spuntino2": [
+              "sp2-milkpro-frutta",
+              "sp2-milkpro-mandorle",
+              "sp2-mandorle"
+            ]
           }
         },
         {
@@ -2991,12 +3713,19 @@
             "colazione": "col-cb",
             "spuntino1": "sp1-uova",
             "pranzo": "pr-pasta-uova-pancetta",
-            "spuntino2": "sp2-noci",
+            "spuntino2": "sp2-milkpro",
             "cena": "ce-salmone-insalata-carote",
             "post": "post-shake"
           },
           "alternatives": {
-            "pranzo": ["pr-spaghetti-lupini"]
+            "pranzo": [
+              "pr-spaghetti-lupini"
+            ],
+            "spuntino2": [
+              "sp2-milkpro-frutta",
+              "sp2-milkpro-mandorle",
+              "sp2-noci"
+            ]
           }
         },
         {
@@ -3004,9 +3733,16 @@
             "colazione": "col-lm",
             "spuntino1": "sp1-uova",
             "pranzo": "pr-pasta-lenticchie",
-            "spuntino2": "sp2-mandorle",
+            "spuntino2": "sp2-milkpro",
             "cena": "libero",
             "post": "post-shake"
+          },
+          "alternatives": {
+            "spuntino2": [
+              "sp2-milkpro-frutta",
+              "sp2-milkpro-mandorle",
+              "sp2-mandorle"
+            ]
           }
         },
         {
@@ -3014,9 +3750,16 @@
             "colazione": "col-cf",
             "spuntino1": "sp1-uova",
             "pranzo": "libero",
-            "spuntino2": "sp2-mista",
+            "spuntino2": "sp2-milkpro",
             "cena": "libero",
             "post": "post-shake"
+          },
+          "alternatives": {
+            "spuntino2": [
+              "sp2-milkpro-frutta",
+              "sp2-milkpro-mandorle",
+              "sp2-mista"
+            ]
           }
         }
       ]
@@ -3051,7 +3794,10 @@
       "type": "swap-if-tag",
       "slot": "spuntino1",
       "tag": "uova",
-      "inSlots": ["pranzo", "cena"],
+      "inSlots": [
+        "pranzo",
+        "cena"
+      ],
       "option": "sp1-affettato",
       "text": "nel panino va l'affettato"
     },
@@ -3061,7 +3807,9 @@
       "food": "pane",
       "qty": 40,
       "restQty": 80,
-      "remove": ["patate"],
+      "remove": [
+        "patate"
+      ],
       "text": "Giorno palestra: niente patate, 40 g di pane"
     },
     {
@@ -3069,7 +3817,9 @@
       "id": "sushi",
       "label": "🍣 Sushi a pranzo",
       "weekday": 5,
-      "free": ["pranzo"],
+      "free": [
+        "pranzo"
+      ],
       "diet": {
         "cena": "ce-pollo-insalata-carote"
       }
@@ -3079,7 +3829,12 @@
       "id": "cardio",
       "label": "🏃 Cardio extra",
       "slot": "pranzo",
-      "foods": ["pasta", "riso", "tagliolini", "tortellini"],
+      "foods": [
+        "pasta",
+        "riso",
+        "tagliolini",
+        "tortellini"
+      ],
       "add": 30,
       "restDaysOnly": true
     },
