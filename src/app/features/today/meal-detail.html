@@ -13,16 +13,29 @@
       @for (p of portions(); track $index) {
         <li>
           <span class="qty num">{{ p.qty }}</span>
-          <span>{{ p.name }}@if (p.note) {<span class="muted"> · {{ p.note }}</span>}</span>
+          <span
+            >{{ p.name }}
+            @if (p.note) {
+              <span class="muted"> · {{ p.note }}</span>
+            }
+          </span>
         </li>
       }
     </ul>
   }
 
+  @if (macrosText()) {
+    <p class="macros num">≈ {{ macrosText() }}</p>
+  }
+
   @if (m.notes.length || fruits()) {
     <ul class="notes">
-      @for (n of m.notes; track n) { <li>{{ n }}</li> }
-      @if (fruits(); as f) { <li>Frutta di stagione: {{ f }}.</li> }
+      @for (n of m.notes; track n) {
+        <li>{{ n }}</li>
+      }
+      @if (fruits(); as f) {
+        <li>Frutta di stagione: {{ f }}.</li>
+      }
     </ul>
   }
 
@@ -39,6 +52,34 @@
   </div>
 
   <h3 class="variants-title">Varianti</h3>
+  <div class="sort" role="group" aria-label="Ordina le varianti">
+    @for (s of sortModes; track s.id) {
+      <button
+        type="button"
+        class="chip"
+        [class.on]="sort() === s.id"
+        [attr.aria-pressed]="sort() === s.id"
+        (click)="sort.set(s.id)"
+      >
+        {{ s.label }}
+      </button>
+    }
+  </div>
+
+  <div class="builder-box">
+    @if (builderOpen()) {
+      <app-meal-builder
+        [slot]="m.slot"
+        [reference]="m.option ?? m.planned"
+        (created)="created($event)"
+        (cancel)="builderOpen.set(false)"
+      />
+    } @else {
+      <button type="button" class="btn ghost" (click)="builderOpen.set(true)">
+        ＋ Crea il tuo pasto
+      </button>
+    }
+  </div>
   <div class="stagger groups">
     @for (g of groups(); track g.label) {
       <section [style.--i]="g.items[0].i">
@@ -47,17 +88,46 @@
           @for (it of g.items; track it.v.option.id) {
             @let current = it.v.option.id === m.option?.id;
             <li [style.--i]="it.i">
-              <button type="button" class="variant" [class.current]="current" [class.planned]="it.v.group === 'previsto'"
-                      [attr.aria-pressed]="current" (click)="pick.emit(it.v.option.id)">
+              <button
+                type="button"
+                class="variant"
+                [class.current]="current"
+                [class.planned]="it.v.group === 'previsto'"
+                [attr.aria-pressed]="current"
+                (click)="pick.emit(it.v.option.id)"
+              >
                 <span class="v-title">
                   {{ it.v.option.title }}
-                  @if (current) { <span class="tick" aria-label="selezionato">✓</span> }
+                  @if (current) {
+                    <span class="tick" aria-label="selezionato">✓</span>
+                  }
                 </span>
                 <span class="v-line muted">{{ it.line }}</span>
+                <span class="v-macros num"
+                  >{{ it.macros }}
+                  @if (it.delta) {
+                    <span class="delta">({{ it.delta }})</span>
+                  }
+                </span>
+                @if (it.v.option.custom) {
+                  <span class="mine"
+                    >Tuo pasto ·
+                    <span
+                      class="del"
+                      role="button"
+                      tabindex="0"
+                      (click)="removeCustom(it.v.option.id, $event)"
+                      (keydown.enter)="removeCustom(it.v.option.id, $event)"
+                      >elimina</span
+                    ></span
+                  >
+                }
                 @if (it.v.warnings.length) {
                   <span class="warnings">
                     @for (w of it.v.warnings; track w.text) {
-                      <span class="badge" [class.warn]="w.level === 'warn'">{{ w.level === 'warn' ? '⚠️' : 'ℹ️' }} {{ w.text }}</span>
+                      <span class="badge" [class.warn]="w.level === 'warn'"
+                        >{{ w.level === 'warn' ? '⚠️' : 'ℹ️' }} {{ w.text }}</span
+                      >
                     }
                   </span>
                 }

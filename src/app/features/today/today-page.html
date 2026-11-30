@@ -2,13 +2,19 @@
 
 <header class="day-head">
   <div class="date-row">
-    <button type="button" class="icon-btn" aria-label="Giorno precedente" (click)="go(-1)">‹</button>
+    <button type="button" class="icon-btn" aria-label="Giorno precedente" (click)="go(-1)">
+      ‹
+    </button>
     <div class="date">
       <h1>{{ jsDate() | date: 'EEEE d MMMM' }}</h1>
       <div class="badges">
         <span class="badge primary">Settimana {{ d.week }} di 4</span>
-        @if (d.gym) { <span class="badge gym">🏋️ Palestra</span> }
-        @if (hasFree()) { <span class="badge free">Libero</span> }
+        @if (d.gym) {
+          <span class="badge gym">🏋️ Palestra</span>
+        }
+        @if (hasFree()) {
+          <span class="badge free">Libero</span>
+        }
       </div>
     </div>
     <button type="button" class="icon-btn" aria-label="Giorno successivo" (click)="go(1)">›</button>
@@ -19,19 +25,36 @@
 </header>
 
 <div class="layout" [class.wide]="wide()">
-  <div class="main-col" (pointerdown)="swipeStart($event)" (pointerup)="swipeEnd($event)" (pointercancel)="swipeEnd($event)">
+  <div
+    class="main-col"
+    (pointerdown)="swipeStart($event)"
+    (pointerup)="swipeEnd($event)"
+    (pointercancel)="swipeEnd($event)"
+  >
     @for (key of [date()]; track key) {
-      <div class="day-content" [class.from-next]="direction() === 'next'" [class.from-prev]="direction() === 'prev'">
+      <div
+        class="day-content"
+        [class.from-next]="direction() === 'next'"
+        [class.from-prev]="direction() === 'prev'"
+      >
         @if (tips().length) {
           <section class="card tips">
             <h2>Regola del giorno</h2>
             <ul>
-              @for (t of tips(); track t) { <li>{{ t }}</li> }
+              @for (t of tips(); track t) {
+                <li>{{ t }}</li>
+              }
             </ul>
             @if (toggles().length) {
               <div class="toggles">
                 @for (o of toggles(); track o.id) {
-                  <button type="button" class="btn toggle" [class.primary]="o.on" [attr.aria-pressed]="o.on" (click)="toggleOption(o.id)">
+                  <button
+                    type="button"
+                    class="btn toggle"
+                    [class.primary]="o.on"
+                    [attr.aria-pressed]="o.on"
+                    (click)="toggleOption(o.id)"
+                  >
                     {{ o.label }}{{ o.on ? ': attivo' : '' }}
                   </button>
                 }
@@ -48,8 +71,13 @@
               <div class="slot-body">
                 @switch (e.kind) {
                   @case ('meal') {
-                    <app-meal-card [meal]="e.meal" [selected]="wide() && selectedSlot() === e.meal.slot"
-                                   (open)="openMeal(e.meal.slot)" (menu)="openMenu(e.meal.slot)" (toggle)="toggle(e.meal.slot)" />
+                    <app-meal-card
+                      [meal]="e.meal"
+                      [selected]="wide() && selectedSlot() === e.meal.slot"
+                      (open)="openMeal(e.meal.slot)"
+                      (menu)="openMenu(e.meal.slot)"
+                      (toggle)="toggle(e.meal.slot)"
+                    />
                   }
                   @case ('gym') {
                     <div class="card gym-card">
@@ -63,8 +91,11 @@
                   @case ('reminder') {
                     <div class="card reminder-card" [class.done]="e.done">
                       <span>{{ e.reminder.text }}</span>
-                      <app-check [checked]="e.done" [label]="'Segna come fatto: ' + e.reminder.text"
-                                 (toggle)="store.toggleReminder(date(), e.reminder.id)" />
+                      <app-check
+                        [checked]="e.done"
+                        [label]="'Segna come fatto: ' + e.reminder.text"
+                        (toggle)="store.toggleReminder(date(), e.reminder.id)"
+                      />
                     </div>
                   }
                 }
@@ -73,6 +104,53 @@
           }
         </ol>
 
+        @let pr = protein();
+        <section class="card protein">
+          <div class="pr-head">
+            <strong>Proteine del giorno</strong>
+            <span class="num">{{ pr.total.p | number: '1.0-0' }} / {{ pr.target }} g</span>
+          </div>
+          <span class="bar"><span [style.width.%]="pr.pct"></span></span>
+          <p class="muted small num">≈ {{ pr.line }}</p>
+          @if (pr.hasPost) {
+            @if (pr.shakeNeeded) {
+              <p class="small">
+                🥤 Lo shaker serve: senza arriveresti a {{ pr.withoutPost | number: '1.0-0' }} g su
+                {{ pr.need }} g di fabbisogno.
+              </p>
+            } @else {
+              <p class="small">
+                ✓ Anche senza shaker arrivi a {{ pr.withoutPost | number: '1.0-0' }} g (fabbisogno
+                {{ pr.need }} g): nel post-allenamento puoi scegliere un'alternativa senza shaker.
+              </p>
+            }
+          } @else if (pr.free) {
+            <p class="muted small">Ci sono pasti liberi: conta solo quello che è nel piano.</p>
+          } @else if (pr.total.p < pr.target - 10) {
+            <p class="small">
+              Oggi niente post-allenamento: mancano circa
+              {{ pr.target - pr.total.p | number: '1.0-0' }} g di proteine.
+            </p>
+          }
+          @if (pr.swap; as sw) {
+            <div class="pr-swap">
+              <span class="small"
+                >Proposta: {{ slotLabel(sw.slot) }} → <strong>{{ sw.title }}</strong> (+{{
+                  sw.gain | number: '1.0-0'
+                }}
+                g prot.{{ sw.kcal > 0 ? ', +' + (sw.kcal | number: '1.0-0') + ' kcal' : '' }})</span
+              >
+              <button
+                type="button"
+                class="btn primary"
+                (click)="applyProteinSwap(sw.slot, sw.optionId)"
+              >
+                Applica
+              </button>
+            </div>
+          }
+        </section>
+
         <section class="card habits">
           @for (h of planHabits(); track h.id) {
             <div class="habit">
@@ -80,13 +158,18 @@
                 <strong>{{ h.label }}</strong>
                 <span class="muted">
                   {{ h.hintNow }}
-                  @if (h.streak > 1) { · 🔥 {{ h.streak }} giorni di fila }
+                  @if (h.streak > 1) {
+                    · 🔥 {{ h.streak }} giorni di fila
+                  }
                 </span>
               </div>
-              <app-check [checked]="h.done" [label]="h.label + ': fatto'" (toggle)="store.toggleHabit(date(), h.id)" />
+              <app-check
+                [checked]="h.done"
+                [label]="h.label + ': fatto'"
+                (toggle)="store.toggleHabit(date(), h.id)"
+              />
             </div>
           }
-
         </section>
       </div>
     }
@@ -97,8 +180,15 @@
       @if (selectedMeal(); as m) {
         <div class="card side-card">
           @for (key of [m.slot + date()]; track key) {
-            <app-meal-detail [meal]="m" [variants]="variants()" [date]="date()"
-                             (pick)="pick($event)" (toggle)="toggle(m.slot)" (skip)="skip(m.slot)" (reset)="reset(m.slot)" />
+            <app-meal-detail
+              [meal]="m"
+              [variants]="variants()"
+              [date]="date()"
+              (pick)="pick($event)"
+              (toggle)="toggle(m.slot)"
+              (skip)="skip(m.slot)"
+              (reset)="reset(m.slot)"
+            />
           }
         </div>
       }
@@ -108,8 +198,15 @@
 
 <app-bottom-sheet [(open)]="sheetOpen" label="Varianti del pasto">
   @if (sheetOpen() && selectedMeal(); as m) {
-    <app-meal-detail [meal]="m" [variants]="variants()" [date]="date()"
-                     (pick)="pick($event)" (toggle)="toggle(m.slot)" (skip)="skip(m.slot)" (reset)="reset(m.slot)" />
+    <app-meal-detail
+      [meal]="m"
+      [variants]="variants()"
+      [date]="date()"
+      (pick)="pick($event)"
+      (toggle)="toggle(m.slot)"
+      (skip)="skip(m.slot)"
+      (reset)="reset(m.slot)"
+    />
   }
 </app-bottom-sheet>
 
@@ -131,5 +228,7 @@
 </app-bottom-sheet>
 
 @if (toast(); as t) {
-  <div class="toast" role="status" animate.enter="toast-in" animate.leave="toast-out">✓ {{ t }}</div>
+  <div class="toast" role="status" animate.enter="toast-in" animate.leave="toast-out">
+    ✓ {{ t }}
+  </div>
 }

@@ -4,6 +4,7 @@ import type { SetLog } from '../models/workout';
 import { addDays } from './dates';
 import {
   EXERCISES,
+  sessionIndex,
   PROGRAM,
   exerciseImages,
   exerciseStats,
@@ -29,7 +30,8 @@ describe('programma', () => {
           expect(ids.has(e.exercise), e.exercise).toBe(true);
           for (const a of e.alternatives ?? []) expect(ids.has(a), a).toBe(true);
         }
-    for (const e of EXERCISES) for (const img of exerciseImages(e)) expect(existsSync(`public/${img}`), img).toBe(true);
+    for (const e of EXERCISES)
+      for (const img of exerciseImages(e)) expect(existsSync(`public/${img}`), img).toBe(true);
   });
 
   it('parseReps', () => {
@@ -61,18 +63,27 @@ describe('plannedSession', () => {
   });
 
   it('trazioni: 4×4 nelle settimane 1–2, 4×5 nelle 3–4, recupero 2 minuti', () => {
-    const pull = (w: number) => plannedSession(at(w, 0), input)!.exercises.find((e) => e.info.id === 'trazioni')!;
+    const pull = (w: number) =>
+      plannedSession(at(w, 0), input)!.exercises.find((e) => e.info.id === 'trazioni')!;
     expect(pull(1)).toMatchObject({ sets: 4, reps: '4', rest: [120, 120] });
     expect(pull(3)).toMatchObject({ sets: 4, reps: '5' });
   });
 
   it('fase 2: A lunedì, B mercoledì, C venerdì', () => {
-    expect([0, 2, 4].map((d) => plannedSession(at(5, d), input)!.template.id)).toEqual(['A', 'B', 'C']);
+    expect([0, 2, 4].map((d) => plannedSession(at(5, d), input)!.template.id)).toEqual([
+      'A',
+      'B',
+      'C',
+    ]);
   });
 
   it('la rotazione segue i giorni di palestra scelti', () => {
     const custom = { startDate: START, gymDays: [1, 3, 5] as (1 | 3 | 5)[] };
-    expect([1, 3, 5].map((d) => plannedSession(at(5, d), custom)!.template.id)).toEqual(['A', 'B', 'C']);
+    expect([1, 3, 5].map((d) => plannedSession(at(5, d), custom)!.template.id)).toEqual([
+      'A',
+      'B',
+      'C',
+    ]);
   });
 
   it('scarico ogni 8 settimane della fase 2: metà serie', () => {
@@ -86,7 +97,10 @@ describe('plannedSession', () => {
 
   it('superserie e alternative', () => {
     const fb = plannedSession(at(1, 0), input)!;
-    expect(fb.exercises.filter((e) => e.superset === 'braccia').map((e) => e.info.id)).toEqual(['curl-manubri', 'pushdown']);
+    expect(fb.exercises.filter((e) => e.superset === 'braccia').map((e) => e.info.id)).toEqual([
+      'curl-manubri',
+      'pushdown',
+    ]);
     expect(fb.exercises[1].alternatives.map((a) => a.id)).toEqual(['panca-manubri']);
   });
 
@@ -96,7 +110,12 @@ describe('plannedSession', () => {
   });
 });
 
-const log = (sessionId: number, date: string, exercise: string, sets: [number, number][]): SetLog[] =>
+const log = (
+  sessionId: number,
+  date: string,
+  exercise: string,
+  sets: [number, number][],
+): SetLog[] =>
   sets.map(([kg, reps], i) => ({ sessionId, date, exercise, set: i + 1, kg, reps, at: '' }));
 
 describe('progressione', () => {
@@ -104,26 +123,57 @@ describe('progressione', () => {
   const squat = a.exercises[0];
 
   it('tutte le serie al massimo → +2,5 kg', () => {
-    const last = historyOf(log(1, '2026-12-14', 'squat', [[60, 8], [60, 8], [60, 8], [60, 8]]), 'squat')[0];
+    const last = historyOf(
+      log(1, '2026-12-14', 'squat', [
+        [60, 8],
+        [60, 8],
+        [60, 8],
+        [60, 8],
+      ]),
+      'squat',
+    )[0];
     const s = suggestion(squat, last)!;
     expect(s).toMatchObject({ kg: 62.5, reps: 6, increase: true });
     expect(s.text).toBe('La volta scorsa 4×8/8/8/8 a 60 kg → oggi prova 62,5 kg');
   });
 
   it('non tutte al massimo → stesso carico, una ripetizione in più', () => {
-    const last = historyOf(log(1, '2026-12-14', 'squat', [[60, 8], [60, 7], [60, 6], [60, 6]]), 'squat')[0];
+    const last = historyOf(
+      log(1, '2026-12-14', 'squat', [
+        [60, 8],
+        [60, 7],
+        [60, 6],
+        [60, 6],
+      ]),
+      'squat',
+    )[0];
     expect(suggestion(squat, last)).toMatchObject({ kg: 60, reps: 7, increase: false });
   });
 
   it('manubri: +1 kg', () => {
     const curl = a.exercises.find((e) => e.info.id === 'curl-manubri')!;
-    const last = historyOf(log(1, '2026-12-14', 'curl-manubri', [[12, 12], [12, 12], [12, 12]]), 'curl-manubri')[0];
+    const last = historyOf(
+      log(1, '2026-12-14', 'curl-manubri', [
+        [12, 12],
+        [12, 12],
+        [12, 12],
+      ]),
+      'curl-manubri',
+    )[0];
     expect(suggestion(curl, last)!.kg).toBe(13);
   });
 
   it('corpo libero: si progredisce con le ripetizioni', () => {
     const pull = plannedSession(at(1, 0), input)!.exercises.find((e) => e.info.id === 'trazioni')!;
-    const last = historyOf(log(1, START, 'trazioni', [[0, 4], [0, 4], [0, 4], [0, 4]]), 'trazioni')[0];
+    const last = historyOf(
+      log(1, START, 'trazioni', [
+        [0, 4],
+        [0, 4],
+        [0, 4],
+        [0, 4],
+      ]),
+      'trazioni',
+    )[0];
     expect(suggestion(pull, last)).toMatchObject({ kg: 0, reps: 5 });
   });
 
@@ -134,8 +184,14 @@ describe('progressione', () => {
 
 describe('storico e costanza', () => {
   const logs = [
-    ...log(1, '2026-11-16', 'leg-press', [[80, 15], [80, 12]]),
-    ...log(2, '2026-11-18', 'leg-press', [[90, 12], [90, 12]]),
+    ...log(1, '2026-11-16', 'leg-press', [
+      [80, 15],
+      [80, 12],
+    ]),
+    ...log(2, '2026-11-18', 'leg-press', [
+      [90, 12],
+      [90, 12],
+    ]),
   ];
 
   it('historyOf più recente prima, esclusa la seduta in corso', () => {
@@ -151,9 +207,26 @@ describe('storico e costanza', () => {
   });
 
   it('settimane con 3 sedute su 3 di fila', () => {
-    const dates = ['2026-11-16', '2026-11-18', '2026-11-20', '2026-11-23', '2026-11-25', '2026-11-27', '2026-11-30'];
+    const dates = [
+      '2026-11-16',
+      '2026-11-18',
+      '2026-11-20',
+      '2026-11-23',
+      '2026-11-25',
+      '2026-11-27',
+      '2026-11-30',
+    ];
     const c = weeklyConsistency(dates, 3, '2026-12-01');
     expect(c).toMatchObject({ thisWeek: 1, target: 3, streak: 2 });
     expect(weeklyConsistency(dates.slice(0, 6), 3, '2026-11-27').streak).toBe(2);
+  });
+});
+
+describe('seduta n° della settimana con spostamenti', () => {
+  it('conta i giorni di palestra effettivi prima della data', () => {
+    // mer 25/11 spostato a gio 26/11: venerdì resta la terza seduta.
+    const gym = new Set(['2026-11-23', '2026-11-26', '2026-11-27']);
+    expect(sessionIndex('2026-11-26', (d) => gym.has(d))).toBe(1);
+    expect(sessionIndex('2026-11-27', (d) => gym.has(d))).toBe(2);
   });
 });

@@ -1,5 +1,14 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
-import { DatePipe } from '@angular/common';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  input,
+  signal,
+  untracked,
+} from '@angular/core';
+import { DatePipe, DecimalPipe } from '@angular/common';
 import { DayStore } from '../../core/data/day.store';
 import { ProfileService } from '../../core/data/profile.service';
 import { addDays, parseIsoDate, today, type IsoDate } from '../../core/domain/dates';
@@ -13,6 +22,8 @@ import { BottomSheet } from '../../shared/ui/bottom-sheet';
 import { CheckButton } from '../../shared/ui/check-button';
 import { MealCard } from './meal-card';
 import { MealDetail } from './meal-detail';
+import { ProgressStore } from '../../core/data/progress.store';
+import { macrosLine, portionsMacros, proteinAdvice, sumMacros } from '../../core/domain/nutrition';
 
 type Entry =
   | { kind: 'meal'; time: string; meal: ResolvedMeal }
@@ -23,7 +34,7 @@ const SWIPE_MIN_PX = 70;
 
 @Component({
   selector: 'app-today-page',
-  imports: [DatePipe, MealCard, MealDetail, BottomSheet, CheckButton],
+  imports: [DatePipe, DecimalPipe, MealCard, MealDetail, BottomSheet, CheckButton],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './today-page.html',
   styleUrl: './today-page.scss',
@@ -68,6 +79,55 @@ export class TodayPage {
   protected readonly tips = computed(() => dayTips(this.store.catalog(), this.day()));
   protected readonly toggles = computed(() => dayToggles(this.store.catalog(), this.day()));
   protected readonly plan = computed(() => this.store.catalog().meta);
+  private readonly progress = inject(ProgressStore);
+
+  /** Obiettivo di proteine: quello del piano, altrimenti 1,8 g per kg di peso. */
+  protected readonly proteinTarget = computed(() => {
+    const planned = this.store.catalog().meta.proteinG;
+    if (planned) return planned;
+    const kg = this.progress.weights().at(-1)?.kg ?? this.profile().startWeightKg ?? 75;
+    return Math.round(kg * 1.8);
+  });
+  /**
+   * Proteine del giorno, utilità dello shaker e proposta di cambio pasto se mancano.
+   * Il riferimento è il giorno come l'ha previsto il piano: se si sposta l'allenamento
+   * (niente shaker) o si cambiano pasti e le proteine calano, si propone come recuperarle.
+   */
+  protected readonly protein = computed(() => {
+    const catalog = this.store.catalog();
+    const day = this.day();
+    const foods = (id: string) => catalog.foods.get(id);
+    const post = catalog.slots.find((s) => s.gymOnly)?.id;
+    const planned = this.store.plannedDay(this.date());
+    const plannedP = sumMacros(
+      planned.meals.filter((m) => !m.free).map((m) => portionsMacros(foods, m.portions)),
+    ).p;
+    // Con pasti liberi non si sa cosa si mangia: niente proposte, solo il conteggio.
+    const free = day.meals.some((m) => m.free);
+    const target = free ? this.proteinTarget() : Math.round(plannedP);
+    const a = proteinAdvice(foods, day.meals, free ? 0 : target, post, (slot) =>
+      this.store
+        .variants(this.date(), slot)
+        .filter((v) => !v.warnings.some((w) => w.level === 'warn'))
+        .map((v) => v.option),
+    );
+    // Lo shaker serve se senza di lui non si arriva al fabbisogno (piano o 1,8 g/kg).
+    const shakeNeeded = a.hasPost && a.withoutPost < this.proteinTarget();
+    return {
+      ...a,
+      shakeNeeded,
+      need: this.proteinTarget(),
+      target,
+      free,
+      line: macrosLine(a.total),
+      pct: Math.min(100, (a.total.p / Math.max(1, target)) * 100),
+    };
+  });
+  protected async applyProteinSwap(slot: MealSlot, optionId: string): Promise<void> {
+    await this.store.replace(this.date(), slot, optionId);
+    this.flash('Dieta del giorno aggiornata');
+  }
+
   protected readonly hasFree = computed(() => this.day().meals.some((m) => m.free));
   /** Abitudini del piano (es. integratori) con spunta e giorni di fila. */
   protected readonly planHabits = computed(() => {
@@ -88,7 +148,12 @@ export class TodayPage {
     const list: Entry[] = [
       ...p.reminders
         .filter((r) => r.enabled)
-        .map<Entry>((r) => ({ kind: 'reminder', time: r.time, reminder: r, done: doneReminders.has(r.id) })),
+        .map<Entry>((r) => ({
+          kind: 'reminder',
+          time: r.time,
+          reminder: r,
+          done: doneReminders.has(r.id),
+        })),
       ...day.meals.map<Entry>((m) => ({ kind: 'meal', time: m.time, meal: m })),
     ];
     if (day.gym) list.push({ kind: 'gym', time: p.times['palestra'] ?? '22:00', end: p.gymEnd });
@@ -112,12 +177,16 @@ export class TodayPage {
     const meals = this.day().meals;
     return (meals.find((m) => (m.log?.status ?? 'todo') === 'todo') ?? meals[0]).slot;
   });
-  protected readonly selectedMeal = computed(() => this.day().meals.find((m) => m.slot === this.selectedSlot()) ?? null);
+  protected readonly selectedMeal = computed(
+    () => this.day().meals.find((m) => m.slot === this.selectedSlot()) ?? null,
+  );
   protected readonly variants = computed(() => {
     const slot = this.selectedSlot();
     return slot ? this.store.variants(this.date(), slot) : [];
   });
-  protected readonly menuMeal = computed(() => this.day().meals.find((m) => m.slot === this.menuSlot()) ?? null);
+  protected readonly menuMeal = computed(
+    () => this.day().meals.find((m) => m.slot === this.menuSlot()) ?? null,
+  );
 
   protected slotLabel(slot: MealSlot): string {
     return slotMeta(this.store.catalog(), slot).label;
@@ -222,5 +291,4 @@ export class TodayPage {
     this.swipe = null;
     if (Math.abs(dx) > SWIPE_MIN_PX && Math.abs(dx) > Math.abs(dy) * 1.5) this.go(dx < 0 ? 1 : -1);
   }
-
 }

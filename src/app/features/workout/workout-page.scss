@@ -257,3 +257,26 @@ p {
     font-size: 0.9rem;
   }
 }
+
+.pickers,
+.rest-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 8px 0;
+}
+.pickers .pick,
+.rest-actions .pick {
+  display: grid;
+  gap: 2px;
+  flex: 1 1 140px;
+  min-width: 0;
+  > span {
+    font-size: 0.72rem;
+    color: var(--text-2);
+    font-weight: 700;
+  }
+  select {
+    width: 100%;
+  }
+}

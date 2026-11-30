@@ -9,75 +9,172 @@
     <h1>Allenamento</h1>
     <p class="muted date">{{ jsDate() | date: 'EEEE d MMMM' }}</p>
   </div>
-  <div class="streak" [class.hot]="c.streak > 0" [attr.aria-label]="'Questa settimana ' + c.thisWeek + ' sedute su ' + c.target">
+  <div
+    class="streak"
+    [class.hot]="c.streak > 0"
+    [attr.aria-label]="'Questa settimana ' + c.thisWeek + ' sedute su ' + c.target"
+  >
     <span class="num big">{{ c.thisWeek }}/{{ c.target }}</span>
     <span class="muted">questa settimana</span>
-    @if (c.streak > 0) { <span class="fire">🔥 {{ c.streak }} {{ c.streak === 1 ? 'settimana piena' : 'settimane piene' }} di fila</span> }
+    @if (c.streak > 0) {
+      <span class="fire"
+        >🔥 {{ c.streak }} {{ c.streak === 1 ? 'settimana piena' : 'settimane piene' }} di
+        fila</span
+      >
+    }
   </div>
 </header>
 
 @if (!p) {
   <section class="card rest">
     <h2>😌 Oggi riposo</h2>
-    @if (next(); as n) { <p>Prossima seduta: <strong>{{ n | date: 'EEEE d MMMM' }}</strong>.</p> }
+    @if (next(); as n) {
+      <p>
+        Prossima seduta: <strong>{{ n | date: 'EEEE d MMMM' }}</strong>.
+      </p>
+    }
     <p class="muted">{{ notes().at(-1) }}</p>
-    <button type="button" class="btn" (click)="force.set(true)">Allenati comunque</button>
+    <div class="rest-actions">
+      @if (pullSources().length) {
+        <label class="pick">
+          <span>Allenati oggi al posto di</span>
+          <select (change)="pullFrom($any($event.target).value)">
+            <option value="">scegli il giorno…</option>
+            @for (d of pullSources(); track d) {
+              <option [value]="d">{{ d | date: 'EEEE d' }}</option>
+            }
+          </select>
+        </label>
+      }
+      <button type="button" class="btn" (click)="force.set(true)">Allenati comunque (extra)</button>
+    </div>
   </section>
 } @else {
   <section class="card plan-head">
     <div class="ph-row">
-      @if (p.phase.id !== 'mio') { <span class="muted small">{{ p.phase.name }} · settimana {{ p.phaseWeek }}</span> }
-      @if (p.deload) { <span class="badge warn">Scarico: metà serie</span> }
+      @if (p.phase.id !== 'mio') {
+        <span class="muted small">{{ p.phase.name }} · settimana {{ p.phaseWeek }}</span>
+      }
+      @if (p.deload) {
+        <span class="badge warn">Scarico: metà serie</span>
+      }
     </div>
     <div class="ph-row">
       <h2>{{ p.template.name }}</h2>
-      @if (templates().length > 1 && !s) {
+    </div>
+    @if (!s) {
+      <div class="pickers">
         <label class="pick">
-          <span class="sr-only">Scheda</span>
-          <select [value]="p.template.id" (change)="chooseTemplate($any($event.target).value)">
-            @for (t of templates(); track t.id) { <option [value]="t.id">{{ t.name }}</option> }
+          <span>Seduta</span>
+          <select (change)="chooseSlot($any($event.target).value)">
+            @for (c of slotChoices(); track c.i) {
+              <option [value]="c.i" [selected]="c.i === p.slotIndex">
+                {{ c.label }}
+                @if (c.template) {
+                  · {{ c.template }}
+                }
+              </option>
+            }
           </select>
         </label>
-      }
-    </div>
+        @if (templateCount() > 1) {
+          <label class="pick">
+            <span>Scheda</span>
+            <select (change)="chooseTemplate($any($event.target).value)">
+              @for (g of templateGroups(); track g.id) {
+                <optgroup [label]="g.name">
+                  @for (t of g.templates; track t.id) {
+                    <option [value]="t.id" [selected]="t.id === p.template.id">{{ t.name }}</option>
+                  }
+                </optgroup>
+              }
+            </select>
+          </label>
+        }
+        @if (moveTargets().length) {
+          <label class="pick">
+            <span>Sposta a</span>
+            <select (change)="moveTo($any($event.target).value)">
+              <option value="">un altro giorno…</option>
+              @for (d of moveTargets(); track d) {
+                <option [value]="d">{{ d | date: 'EEEE d MMM' }}</option>
+              }
+            </select>
+          </label>
+        }
+      </div>
+    }
     <p class="muted small">{{ p.exercises.length }} esercizi · {{ p.phase.duration }}</p>
 
     @if (!s) {
-      <button type="button" class="btn primary start" (click)="startSession()">▶ Inizia la seduta</button>
+      <button type="button" class="btn primary start" (click)="startSession()">
+        ▶ Inizia la seduta
+      </button>
     } @else {
       <div class="live" [class.ended]="!!s.endedAt">
         <span class="clock num">⏱ {{ elapsed() }}</span>
         <span class="muted">{{ progress().done }}/{{ progress().total }} serie</span>
-        <span class="bar"><span [style.width.%]="progress().total ? (progress().done / progress().total) * 100 : 0"></span></span>
+        <span class="bar"
+          ><span
+            [style.width.%]="progress().total ? (progress().done / progress().total) * 100 : 0"
+          ></span
+        ></span>
         @if (!s.endedAt) {
           <button type="button" class="btn" (click)="finish()">Termina</button>
         } @else {
           <span class="done-label">✓ Seduta completata</span>
           <button type="button" class="btn ghost" (click)="resume()">Riprendi</button>
         }
-        <button type="button" class="icon-btn del" aria-label="Elimina seduta" title="Elimina seduta" (click)="remove()">🗑</button>
+        <button
+          type="button"
+          class="icon-btn del"
+          aria-label="Elimina seduta"
+          title="Elimina seduta"
+          (click)="remove()"
+        >
+          🗑
+        </button>
       </div>
     }
   </section>
 
   <div class="list">
     @for (e of exercises(); track e.info.id + $index; let i = $index) {
-      <app-exercise-card [planned]="e" [session]="s" [index]="i"
-                         (done)="onSet($event, i)" (history)="openHistory($event)" (swap)="swap(i, $event)" (detail)="openDetail($event, i)" />
+      <app-exercise-card
+        [planned]="e"
+        [session]="s"
+        [index]="i"
+        (done)="onSet($event, i)"
+        (edit)="onEdit($event)"
+        (undo)="onUndo($event)"
+        (history)="openHistory($event)"
+        (swap)="swap(i, $event)"
+        (detail)="openDetail($event, i)"
+      />
     }
   </div>
 
   <details class="card notes">
     <summary>Regole del programma</summary>
     <ul>
-      @for (n of notes(); track n) { <li>{{ n }}</li> }
+      @for (n of notes(); track n) {
+        <li>{{ n }}</li>
+      }
     </ul>
-    <p class="muted small">Puoi forzare una fase in <a routerLink="/impostazioni">Impostazioni → Allenamento</a>.</p>
+    <p class="muted small">
+      Puoi forzare una fase in <a routerLink="/impostazioni">Impostazioni → Allenamento</a>.
+    </p>
   </details>
 }
 
 @if (timer.running() || timer.finished()) {
-  <div class="timer" role="timer" [class.end]="timer.finished()" animate.enter="timer-in" animate.leave="timer-out">
+  <div
+    class="timer"
+    role="timer"
+    [class.end]="timer.finished()"
+    animate.enter="timer-in"
+    animate.leave="timer-out"
+  >
     @if (timer.running()) {
       <div class="ring" [style.--p]="timer.remaining() / timer.total()">
         <span class="num">{{ fmtTime(timer.remaining()) }}</span>
@@ -96,7 +193,12 @@
 
 <app-bottom-sheet [(open)]="detailOpen" label="Esecuzione e varianti">
   @if (detailOpen() && detailInfo(); as di) {
-    <app-exercise-detail [info]="di" variantLabel="Usa oggi" (choose)="useVariant($event)" (navigate)="detailInfo.set($event)" />
+    <app-exercise-detail
+      [info]="di"
+      variantLabel="Usa oggi"
+      (choose)="useVariant($event)"
+      (navigate)="detailInfo.set($event)"
+    />
   }
 </app-bottom-sheet>
 
@@ -113,7 +215,10 @@
         }
         <ul class="sessions">
           @for (x of h.sessions; track x.sessionId) {
-            <li><span>{{ x.date | date: 'EEE d MMM' }}</span><span class="num">{{ setsLabel(x.sets) }}</span></li>
+            <li>
+              <span>{{ x.date | date: 'EEE d MMM' }}</span
+              ><span class="num">{{ setsLabel(x.sets) }}</span>
+            </li>
           }
         </ul>
       } @else {

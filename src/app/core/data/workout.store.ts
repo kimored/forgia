@@ -2,12 +2,18 @@ import { Injectable, computed, inject, signal } from '@angular/core';
 import { liveQuery } from 'dexie';
 import type { SetLog, WorkoutSession } from '../models/workout';
 import { today, type IsoDate } from '../domain/dates';
-import { historyOf, plannedSession, weeklyConsistency, type PlannedSession } from '../domain/workout';
+import {
+  historyOf,
+  plannedSession,
+  weeklyConsistency,
+  type PlannedSession,
+} from '../domain/workout';
 import { db } from './db';
 import { ProfileService } from './profile.service';
 import { SettingsService } from './settings.service';
 import { ProgramService } from './program.service';
 import { ExerciseLibraryService } from './exercise-library.service';
+import { DayStore } from './day.store';
 
 /** Sedute e serie registrate (IndexedDB → signals). */
 @Injectable({ providedIn: 'root' })
@@ -16,6 +22,8 @@ export class WorkoutStore {
   private readonly settings = inject(SettingsService);
   private readonly programs = inject(ProgramService);
   readonly library = inject(ExerciseLibraryService);
+  private readonly days = inject(DayStore);
+  readonly gymOn = this.days.gymOn;
 
   readonly sessions = signal<WorkoutSession[]>([]);
   readonly sets = signal<SetLog[]>([]);
@@ -25,13 +33,22 @@ export class WorkoutStore {
     liveQuery(() => db.sets.toArray()).subscribe((v) => this.sets.set(v));
   }
 
-  plan(date: IsoDate, opts: { force?: boolean; templateId?: string } = {}): PlannedSession | null {
+  plan(
+    date: IsoDate,
+    opts: { force?: boolean; templateId?: string; slotIndex?: number } = {},
+  ): PlannedSession | null {
     const p = this.profiles.effective();
     // Legge i segnali del catalogo: quando si carica, le schede si aggiornano.
     this.library.loaded();
     return plannedSession(
       date,
-      { startDate: p.startDate, gymDays: p.gymDays, phaseOverride: this.settings.settings().workoutPhase || undefined, ...opts },
+      {
+        startDate: p.startDate,
+        gymDays: p.gymDays,
+        gymOn: this.gymOn(),
+        phaseOverride: this.settings.settings().workoutPhase || undefined,
+        ...opts,
+      },
       this.programs.program(),
       this.library.lookup,
     );
@@ -65,6 +82,7 @@ export class WorkoutStore {
       date: plan.date,
       phaseId: plan.phase.id,
       templateId: plan.template.id,
+      slotIndex: plan.slotIndex,
       startedAt: new Date().toISOString(),
     });
   }
@@ -86,9 +104,30 @@ export class WorkoutStore {
   }
 
   /** Registra (o corregge) una serie. */
-  async logSet(session: WorkoutSession, exercise: string, set: number, kg: number, reps: number): Promise<void> {
-    const existing = await db.sets.where('sessionId').equals(session.id!).filter((s) => s.exercise === exercise && s.set === set).first();
-    const row: SetLog = { sessionId: session.id!, date: session.date, exercise, set, kg, reps, at: new Date().toISOString() };
+  async logSet(
+    session: WorkoutSession,
+    exercise: string,
+    set: number,
+    kg: number,
+    reps: number,
+    note?: string,
+  ): Promise<void> {
+    const existing = await db.sets
+      .where('sessionId')
+      .equals(session.id!)
+      .filter((s) => s.exercise === exercise && s.set === set)
+      .first();
+    const row: SetLog = {
+      sessionId: session.id!,
+      date: session.date,
+      exercise,
+      set,
+      kg,
+      reps,
+      at: existing?.at ?? new Date().toISOString(),
+    };
+    const text = note?.trim();
+    if (text) row.note = text;
     if (existing?.id) await db.sets.put({ ...row, id: existing.id });
     else await db.sets.add(row);
   }

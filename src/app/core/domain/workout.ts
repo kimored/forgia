@@ -1,7 +1,15 @@
 import exercisesJson from '../../../assets/data/exercises.json';
 import programJson from '../../../assets/data/workout-program.json';
 import type { Weekday } from '../models/plan';
-import type { ExerciseInfo, Phase, ProgramExercise, RestRange, SetLog, WorkoutProgram, WorkoutTemplate } from '../models/workout';
+import type {
+  ExerciseInfo,
+  Phase,
+  ProgramExercise,
+  RestRange,
+  SetLog,
+  WorkoutProgram,
+  WorkoutTemplate,
+} from '../models/workout';
 import { cyclePosition } from './cycle';
 import { addDays, mondayOf, weekDates, weekdayOf, type IsoDate } from './dates';
 
@@ -41,7 +49,9 @@ export function phaseFor(program: WorkoutProgram, programWeek: number, override?
   }
   const week = Math.max(1, programWeek);
   return (
-    program.phases.find((p) => week >= p.fromWeek && (p.toWeek === undefined || week <= p.toWeek)) ?? program.phases.at(-1)!
+    program.phases.find(
+      (p) => week >= p.fromWeek && (p.toWeek === undefined || week <= p.toWeek),
+    ) ?? program.phases.at(-1)!
   );
 }
 
@@ -64,16 +74,24 @@ export interface PlannedSession {
   phaseWeek: number;
   programWeek: number;
   template: WorkoutTemplate;
+  /** Seduta n° della settimana (0 = prima). */
+  slotIndex: number;
   deload: boolean;
   exercises: PlannedExercise[];
 }
 
 const DEFAULT_REST: RestRange = [60, 90];
 
-/** Numero della seduta nella settimana (0 = prima): conta i giorni di palestra fino a oggi. */
-function sessionIndex(date: IsoDate, gymDays: readonly Weekday[]): number {
-  const wd = weekdayOf(date);
-  return [...gymDays].sort().filter((d) => d < wd).length;
+export type GymOn = (date: IsoDate) => boolean;
+
+const byWeekday =
+  (gymDays: readonly Weekday[]): GymOn =>
+  (d) =>
+    gymDays.includes(weekdayOf(d));
+
+/** Numero della seduta nella settimana (0 = prima): conta i giorni di palestra prima di questo. */
+export function sessionIndex(date: IsoDate, gymOn: GymOn): number {
+  return weekDates(date).filter((d) => d < date && gymOn(d)).length;
 }
 
 /**
@@ -82,18 +100,33 @@ function sessionIndex(date: IsoDate, gymDays: readonly Weekday[]): number {
  */
 export function plannedSession(
   date: IsoDate,
-  input: { startDate: IsoDate; gymDays: readonly Weekday[]; phaseOverride?: string; force?: boolean; templateId?: string },
+  input: {
+    startDate: IsoDate;
+    gymDays: readonly Weekday[];
+    /** Giorni di palestra con gli spostamenti (default: i giorni della settimana del profilo). */
+    gymOn?: GymOn;
+    phaseOverride?: string;
+    force?: boolean;
+    templateId?: string;
+    /** Seduta n° della settimana scelta a mano (0 = prima). */
+    slotIndex?: number;
+  },
   program: WorkoutProgram = PROGRAM,
   lookup: ExerciseLookup = exercise,
 ): PlannedSession | null {
-  const gym = input.gymDays.includes(weekdayOf(date));
+  const gymOn = input.gymOn ?? byWeekday(input.gymDays);
+  const gym = gymOn(date);
   if (!gym && !input.force && !input.templateId) return null;
   const { programWeek } = cyclePosition(date, input.startDate);
   const phase = phaseFor(program, programWeek, input.phaseOverride);
   const phaseWeek = Math.max(1, programWeek - phase.fromWeek + 1);
-  const idx = gym ? sessionIndex(date, input.gymDays) : 0;
+  const idx = input.slotIndex ?? (gym ? sessionIndex(date, gymOn) : 0);
   const templateId = input.templateId ?? phase.rotation[idx % phase.rotation.length];
-  const template = phase.templates.find((t) => t.id === templateId) ?? phase.templates[0];
+  // Una scheda di un'altra fase (scelta a mano) si cerca in tutto il programma.
+  const template =
+    phase.templates.find((t) => t.id === templateId) ??
+    program.phases.flatMap((p) => p.templates).find((t) => t.id === templateId) ??
+    phase.templates[0];
   const deload = !!phase.deloadEvery && phaseWeek % phase.deloadEvery === 0;
   const defaults = phase.weeks?.find((w) => w.weeks.includes(phaseWeek)) ?? phase.weeks?.at(-1);
 
@@ -103,6 +136,7 @@ export function plannedSession(
     phaseWeek,
     programWeek,
     template,
+    slotIndex: idx,
     deload,
     exercises: template.exercises.map((pe) => plan(pe, phaseWeek, defaults, deload, lookup)),
   };
@@ -133,11 +167,14 @@ function plan(
 }
 
 /** Prossima data di palestra a partire da domani. */
-export function nextGymDay(date: IsoDate, gymDays: readonly Weekday[]): IsoDate | null {
-  if (!gymDays.length) return null;
-  for (let i = 1; i <= 7; i++) {
+export function nextGymDay(
+  date: IsoDate,
+  gymDays: readonly Weekday[],
+  gymOn: GymOn = byWeekday(gymDays),
+): IsoDate | null {
+  for (let i = 1; i <= 14; i++) {
     const d = addDays(date, i);
-    if (gymDays.includes(weekdayOf(d))) return d;
+    if (gymOn(d)) return d;
   }
   return null;
 }
@@ -147,16 +184,22 @@ export function nextGymDay(date: IsoDate, gymDays: readonly Weekday[]): IsoDate 
 export interface SessionSets {
   date: IsoDate;
   sessionId: number;
-  sets: { kg: number; reps: number }[];
+  sets: { kg: number; reps: number; note?: string }[];
 }
 
 /** Sedute passate di un esercizio (più recente prima), escludendo eventualmente una seduta. */
-export function historyOf(logs: readonly SetLog[], exerciseId: string, excludeSession?: number): SessionSets[] {
+export function historyOf(
+  logs: readonly SetLog[],
+  exerciseId: string,
+  excludeSession?: number,
+): SessionSets[] {
   const bySession = new Map<number, SessionSets>();
   for (const l of logs) {
     if (l.exercise !== exerciseId || l.sessionId === excludeSession) continue;
     const s = bySession.get(l.sessionId) ?? { date: l.date, sessionId: l.sessionId, sets: [] };
-    s.sets[l.set - 1] = { kg: l.kg, reps: l.reps };
+    s.sets[l.set - 1] = l.note
+      ? { kg: l.kg, reps: l.reps, note: l.note }
+      : { kg: l.kg, reps: l.reps };
     bySession.set(l.sessionId, s);
   }
   return [...bySession.values()]
@@ -177,7 +220,10 @@ const fmtKg = (n: number) => `${String(Math.round(n * 10) / 10).replace('.', ','
  * Progressione: se la volta scorsa TUTTE le serie sono arrivate al massimo delle ripetizioni,
  * si aumenta il carico; altrimenti si tiene il carico e si punta a una ripetizione in più.
  */
-export function suggestion(planned: PlannedExercise, last: SessionSets | undefined): Suggestion | null {
+export function suggestion(
+  planned: PlannedExercise,
+  last: SessionSets | undefined,
+): Suggestion | null {
   if (!last?.sets.length) return null;
   const top = Math.max(...last.sets.map((s) => s.kg));
   const done = last.sets.slice(0, planned.sets);
@@ -186,11 +232,21 @@ export function suggestion(planned: PlannedExercise, last: SessionSets | undefin
   if (top === 0) {
     // Corpo libero (es. trazioni): si progredisce con le ripetizioni.
     const reps = Math.max(...done.map((s) => s.reps));
-    return { kg: 0, reps: reps + (allTop ? 1 : 0), text: `${summary} → oggi punta a ${reps + 1} ripetizioni`, increase: allTop };
+    return {
+      kg: 0,
+      reps: reps + (allTop ? 1 : 0),
+      text: `${summary} → oggi punta a ${reps + 1} ripetizioni`,
+      increase: allTop,
+    };
   }
   if (allTop) {
     const kg = top + planned.info.increment;
-    return { kg, reps: planned.range.min, text: `${summary} → oggi prova ${fmtKg(kg)}`, increase: true };
+    return {
+      kg,
+      reps: planned.range.min,
+      text: `${summary} → oggi prova ${fmtKg(kg)}`,
+      increase: true,
+    };
   }
   const minReps = Math.min(...done.map((s) => s.reps));
   return {
@@ -222,9 +278,14 @@ export function exerciseStats(logs: readonly SetLog[], exerciseId: string): Exer
 }
 
 /** Sedute completate per settimana di calendario e striscia di settimane "piene". */
-export function weeklyConsistency(sessionDates: readonly IsoDate[], gymDaysPerWeek: number, today: IsoDate) {
+export function weeklyConsistency(
+  sessionDates: readonly IsoDate[],
+  gymDaysPerWeek: number,
+  today: IsoDate,
+) {
   const perWeek = new Map<IsoDate, number>();
-  for (const d of new Set(sessionDates)) perWeek.set(mondayOf(d), (perWeek.get(mondayOf(d)) ?? 0) + 1);
+  for (const d of new Set(sessionDates))
+    perWeek.set(mondayOf(d), (perWeek.get(mondayOf(d)) ?? 0) + 1);
   const target = Math.max(1, gymDaysPerWeek);
   const thisWeek = perWeek.get(mondayOf(today)) ?? 0;
   // La settimana in corso conta nella striscia solo se è già completa.
