@@ -1,8 +1,17 @@
-import { FREE_MEAL, type CycleWeek, type MealOption, type MealSlot, type PlanRule, type Portion, type Weekday } from '../models/plan';
+import {
+  FREE_MEAL,
+  type CycleWeek,
+  type MealOption,
+  type MealSlot,
+  type PlanRule,
+  type Portion,
+  type Weekday,
+} from '../models/plan';
 import type { DayOptions, MealLog } from '../models/logs';
 import type { Profile } from '../models/profile';
 import type { Catalog } from './catalog';
 import { cyclePosition } from './cycle';
+import { weekdayOf } from './dates';
 import type { IsoDate } from './dates';
 
 export type DayProfile = Pick<Profile, 'startDate' | 'gymDays'> & { times: Record<string, string> };
@@ -43,8 +52,22 @@ type Rule<T extends PlanRule['type']> = Extract<PlanRule, { type: T }>;
 const rulesOf = <T extends PlanRule['type']>(catalog: Catalog, type: T) =>
   catalog.rules.filter((r): r is Rule<T> => r.type === type);
 
+/** Giorno di palestra: lo spostamento registrato per la data, altrimenti i giorni del profilo. */
+export function isGymOn(
+  date: IsoDate,
+  gymDays: readonly Weekday[],
+  options?: Pick<DayOptions, 'gym'>,
+): boolean {
+  return options?.gym ?? gymDays.includes(weekdayOf(date));
+}
+
 /** Opzioni del giorno attive (es. swap sushi, cardio extra), valide per quel giorno. */
-export function activeToggles(catalog: Catalog, options: DayOptions | undefined, weekday: Weekday, gym: boolean) {
+export function activeToggles(
+  catalog: Catalog,
+  options: DayOptions | undefined,
+  weekday: Weekday,
+  gym: boolean,
+) {
   const on = options?.toggles ?? {};
   return {
     swaps: rulesOf(catalog, 'day-swap').filter((r) => on[r.id] && r.weekday === weekday),
@@ -54,9 +77,15 @@ export function activeToggles(catalog: Catalog, options: DayOptions | undefined,
 
 /** Calcola il menu completo di una data: piano + opzioni del giorno + sostituzioni registrate. */
 export function resolveDay(catalog: Catalog, input: DayInput): ResolvedDay {
-  const { week, weekday, programWeek } = cyclePosition(input.date, input.profile.startDate, catalog.cycleLength);
-  const gym = input.profile.gymDays.includes(weekday);
   const options = input.options ?? { date: input.date };
+  // Giorni invertiti: il menu viene dal giorno del piano di un'altra data.
+  const { programWeek } = cyclePosition(input.date, input.profile.startDate, catalog.cycleLength);
+  const { week, weekday } = cyclePosition(
+    options.planFrom ?? input.date,
+    input.profile.startDate,
+    catalog.cycleLength,
+  );
+  const gym = isGymOn(input.date, input.profile.gymDays, options);
   const logBySlot = new Map((input.logs ?? []).map((l) => [l.slot, l]));
   const planDay = catalog.planDay(week, weekday);
   const { swaps, extras } = activeToggles(catalog, options, weekday, gym);
@@ -99,7 +128,9 @@ export function resolveDay(catalog: Catalog, input: DayInput): ResolvedDay {
   for (const s of active) if (!dependent.has(s.id)) bySlot.set(s.id, build(s.id));
   for (const s of active) {
     if (!dependent.has(s.id)) continue;
-    const rule = swapRules.find((r) => r.slot === s.id && r.inSlots.some((x) => catalog.hasTag(bySlot.get(x)?.option, r.tag)));
+    const rule = swapRules.find(
+      (r) => r.slot === s.id && r.inSlots.some((x) => catalog.hasTag(bySlot.get(x)?.option, r.tag)),
+    );
     bySlot.set(s.id, build(s.id, rule?.option));
   }
 
@@ -115,7 +146,12 @@ export function resolveDay(catalog: Catalog, input: DayInput): ResolvedDay {
 }
 
 /** Adatta le grammature al tipo di giornata, secondo le regole del piano. */
-function adjust(meal: ResolvedMeal, gym: boolean, catalog: Catalog, extras: Rule<'day-extra'>[]): void {
+function adjust(
+  meal: ResolvedMeal,
+  gym: boolean,
+  catalog: Catalog,
+  extras: Rule<'day-extra'>[],
+): void {
   if (!meal.option) return;
 
   for (const r of rulesOf(catalog, 'gym-day-portion').filter((x) => x.slot === meal.slot)) {
@@ -136,7 +172,9 @@ function adjust(meal: ResolvedMeal, gym: boolean, catalog: Catalog, extras: Rule
     const target = meal.portions.find((p) => r.foods.includes(p.food));
     if (target) {
       target.qty += r.add;
-      meal.notes.push(`${r.label.replace(/^\P{L}+/u, '')}: +${r.add} g di ${catalog.food(target.food).name.toLowerCase()}.`);
+      meal.notes.push(
+        `${r.label.replace(/^\P{L}+/u, '')}: +${r.add} g di ${catalog.food(target.food).name.toLowerCase()}.`,
+      );
     }
   }
 }

@@ -1,12 +1,17 @@
-
 <header class="head">
   <div class="nav">
-    <button type="button" class="icon-btn" aria-label="Settimana precedente" (click)="go(-1)">‹</button>
+    <button type="button" class="icon-btn" aria-label="Settimana precedente" (click)="go(-1)">
+      ‹
+    </button>
     <div class="title">
       <h1>Settimana {{ cycleWeek() }} di 4</h1>
-      <span class="muted">{{ range().from | date: 'd MMM' }} – {{ range().to | date: 'd MMM y' }}</span>
+      <span class="muted"
+        >{{ range().from | date: 'd MMM' }} – {{ range().to | date: 'd MMM y' }}</span
+      >
     </div>
-    <button type="button" class="icon-btn" aria-label="Settimana successiva" (click)="go(1)">›</button>
+    <button type="button" class="icon-btn" aria-label="Settimana successiva" (click)="go(1)">
+      ›
+    </button>
   </div>
   @if (!isThisWeek()) {
     <button type="button" class="btn this-week" (click)="goThisWeek()">Questa settimana</button>
@@ -19,19 +24,42 @@
       @for (c of summary(); track c.tag) {
         <div class="stat" [class.ok]="c.ok" [class.ko]="!c.ok">
           <span class="v num">{{ c.count }}</span>
-          <span class="l">{{ c.label }}{{ c.min !== undefined ? ' · min ' + c.min : '' }}{{ c.max !== undefined ? ' · max ' + c.max : '' }}</span>
+          <span class="l"
+            >{{ c.label }}{{ c.min !== undefined ? ' · min ' + c.min : ''
+            }}{{ c.max !== undefined ? ' · max ' + c.max : '' }}</span
+          >
         </div>
       }
     </div>
   }
   @if (warnings().length) {
     <ul class="warnings">
-      @for (w of warnings(); track w.text) { <li class="badge warn">⚠️ {{ w.text }}</li> }
+      @for (w of warnings(); track w.text) {
+        <li class="badge warn">⚠️ {{ w.text }}</li>
+      }
     </ul>
   } @else {
-    <p class="all-ok">{{ summary().length ? '✓ Tutte le regole della settimana sono rispettate' : 'Il piano non prevede regole settimanali.' }}</p>
+    <p class="all-ok">
+      {{
+        summary().length
+          ? '✓ Tutte le regole della settimana sono rispettate'
+          : 'Il piano non prevede regole settimanali.'
+      }}
+    </p>
   }
 </section>
+
+@if (picked(); as pk) {
+  <p class="swap-hint badge">
+    ⇄ {{ pk | date: 'EEEE d' }} scelto: tocca la maniglia ⠿ di un altro giorno per invertirli
+    <button type="button" class="link" (click)="picked.set(null)">annulla</button>
+  </p>
+} @else {
+  <p class="swap-hint muted small">
+    Trascina la maniglia ⠿ di un giorno su un altro per invertirli (menu e palestra), o toccale una
+    dopo l'altra.
+  </p>
+}
 
 <!-- Tablet / desktop: griglia 7 giorni × pasti -->
 <div class="grid-wrap">
@@ -40,11 +68,31 @@
       <tr>
         <th scope="col"><span class="sr-only">Pasto</span></th>
         @for (d of days(); track d.date) {
-          <th scope="col" [class.today]="d.date === todayDate">
+          <th
+            scope="col"
+            [class.today]="d.date === todayDate"
+            [attr.data-date]="d.date"
+            [class.drop]="dragOver() === d.date"
+            [class.picked]="picked() === d.date || dragFrom() === d.date"
+          >
+            <button
+              type="button"
+              class="handle"
+              [attr.aria-label]="'Inverti ' + d.short + ' con un altro giorno'"
+              title="Trascina su un altro giorno per invertirli"
+              (pointerdown)="onHandleDown($event, d.date)"
+              (pointermove)="onHandleMove($event)"
+              (pointerup)="onHandleUp()"
+              (pointercancel)="onHandleCancel()"
+            >
+              ⠿
+            </button>
             <button type="button" class="day-btn" (click)="open(d.date)">
               <span class="dname">{{ d.short }}</span>
               <span class="dnum num">{{ d.jsDate | date: 'd' }}</span>
-              @if (d.day.gym) { <span class="gym" aria-label="palestra">🏋️</span> }
+              @if (d.day.gym) {
+                <span class="gym" aria-label="palestra">🏋️</span>
+              }
             </button>
           </th>
         }
@@ -53,18 +101,28 @@
     <tbody>
       @for (row of grid(); track row.slot) {
         <tr [style.--tint]="row.meta.color">
-          <th scope="row"><span class="emoji" aria-hidden="true">{{ row.meta.emoji }}</span> {{ row.meta.label }}</th>
+          <th scope="row">
+            <span class="emoji" aria-hidden="true">{{ row.meta.emoji }}</span> {{ row.meta.label }}
+          </th>
           @for (c of row.cells; track $index) {
             <td [class.today]="days()[$index].date === todayDate">
               @if (c.meal) {
-                <button type="button" class="cell" [class.free]="c.meal.free" [class.done]="c.status === 'done'"
-                        [class.skipped]="c.status === 'skipped'" [class.replaced]="c.replaced"
-                        (click)="open(days()[$index].date, row.slot)">
+                <button
+                  type="button"
+                  class="cell"
+                  [class.free]="c.meal.free"
+                  [class.done]="c.status === 'done'"
+                  [class.skipped]="c.status === 'skipped'"
+                  [class.replaced]="c.replaced"
+                  (click)="open(days()[$index].date, row.slot)"
+                >
                   <span class="ctitle">{{ c.title }}</span>
                   @if (c.tags.length || c.status === 'done') {
                     <span class="cmeta">
                       {{ c.tags.join(' ') }}
-                      @if (c.status === 'done') { <span class="tick">✓</span> }
+                      @if (c.status === 'done') {
+                        <span class="tick">✓</span>
+                      }
                     </span>
                   }
                 </button>
@@ -80,20 +138,66 @@
 <!-- Telefono: elenco per giorno -->
 <ol class="days-list">
   @for (d of list(); track d.date) {
-    <li class="card day" [class.today]="d.date === todayDate">
-      <button type="button" class="day-head" (click)="open(d.date)">
-        <span class="dname">{{ d.jsDate | date: 'EEEE d' }}</span>
-        @if (d.day.gym) { <span class="badge gym">🏋️ Palestra</span> }
-        <span class="chev" aria-hidden="true">›</span>
-      </button>
+    <li
+      class="card day"
+      [class.today]="d.date === todayDate"
+      [attr.data-date]="d.date"
+      [class.drop]="dragOver() === d.date"
+      [class.picked]="picked() === d.date || dragFrom() === d.date"
+    >
+      <div class="day-top">
+        <button
+          type="button"
+          class="handle"
+          [attr.aria-label]="'Inverti ' + d.short + ' con un altro giorno'"
+          (pointerdown)="onHandleDown($event, d.date)"
+          (pointermove)="onHandleMove($event)"
+          (pointerup)="onHandleUp()"
+          (pointercancel)="onHandleCancel()"
+        >
+          ⠿
+        </button>
+        <button type="button" class="day-head" (click)="open(d.date)">
+          <span class="dname">{{ d.jsDate | date: 'EEEE d' }}</span>
+          @if (d.day.gym) {
+            <span class="badge gym">🏋️ Palestra</span>
+          }
+          <span class="chev" aria-hidden="true">›</span>
+        </button>
+      </div>
+      @if (isChanged(d.date)) {
+        <p class="changed muted">
+          @if (d.day.options.planFrom; as pf) {
+            Menu di {{ pf | date: 'EEEE' }} ·
+          }
+          spostato
+          <button type="button" class="link" (click)="resetDay(d.date)">ripristina</button>
+        </p>
+      }
       <ul>
         @for (c of d.cells; track c.meal!.slot) {
           <li [style.--tint]="meta(c.meal!.slot).color">
-            <button type="button" class="row" [class.free]="c.meal!.free" [class.done]="c.status === 'done'"
-                    [class.skipped]="c.status === 'skipped'" (click)="open(d.date, c.meal!.slot)">
+            <button
+              type="button"
+              class="row"
+              [class.free]="c.meal!.free"
+              [class.done]="c.status === 'done'"
+              [class.skipped]="c.status === 'skipped'"
+              (click)="open(d.date, c.meal!.slot)"
+            >
               <span class="emoji" aria-hidden="true">{{ meta(c.meal!.slot).emoji }}</span>
-              <span class="rtitle">{{ c.title }}@if (c.replaced) {<span class="muted"> · sostituito</span>}</span>
-              <span class="rmeta">{{ c.tags.join(' ') }}@if (c.status === 'done') { <span class="tick">✓</span> }</span>
+              <span class="rtitle"
+                >{{ c.title }}
+                @if (c.replaced) {
+                  <span class="muted"> · sostituito</span>
+                }
+              </span>
+              <span class="rmeta"
+                >{{ c.tags.join(' ') }}
+                @if (c.status === 'done') {
+                  <span class="tick">✓</span>
+                }
+              </span>
             </button>
           </li>
         }

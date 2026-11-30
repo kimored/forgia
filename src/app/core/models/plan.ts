@@ -50,10 +50,22 @@ export interface ProductFormat {
   price: number | null;
 }
 
+/** Valori per 100 g/ml (per pezzo se l'unità è "pz"). */
+export interface Nutrition {
+  kcal: number;
+  p: number;
+  c: number;
+  f: number;
+}
+
 export interface Food {
   id: string;
   name: string;
   unit: Unit;
+  /** Valori nutrizionali; se assenti si usano quelli della banca dati interna. */
+  nutrition?: Nutrition;
+  /** Alimento aggiunto dall'utente. */
+  custom?: boolean;
   tags?: FoodTag[];
   /** Misure casalinghe → quantità nell'unità del cibo (es. { bicchiere: 200 }). */
   household?: Record<string, number>;
@@ -86,6 +98,8 @@ export interface MealOption {
   notes?: string[];
   /** Sostituzione extra (non presente nel calendario del piano). */
   extra?: boolean;
+  /** Pasto creato dall'utente. */
+  custom?: boolean;
 }
 
 export interface SlotDef {
@@ -126,13 +140,43 @@ export type PlanRule =
   | { type: 'min-per-week'; tag: FoodTag; min: number }
   | { type: 'min-gap-days'; tag: FoodTag; days: number }
   /** Se nei pasti indicati c'è un cibo con `tag`, nello slot si usa `option` al posto del previsto. */
-  | { type: 'swap-if-tag'; slot: MealSlot; tag: FoodTag; inSlots: MealSlot[]; option: string; text?: string }
+  | {
+      type: 'swap-if-tag';
+      slot: MealSlot;
+      tag: FoodTag;
+      inSlots: MealSlot[];
+      option: string;
+      text?: string;
+    }
   /** Nei giorni di palestra: un cibo dello slot passa a `qty` e certi cibi vengono tolti. */
-  | { type: 'gym-day-portion'; slot: MealSlot; food: string; qty: number; restQty?: number; remove?: string[]; text?: string }
+  | {
+      type: 'gym-day-portion';
+      slot: MealSlot;
+      food: string;
+      qty: number;
+      restQty?: number;
+      remove?: string[];
+      text?: string;
+    }
   /** Opzione del giorno (es. "Sushi a pranzo" il sabato): rende liberi alcuni slot e mette a dieta altri. */
-  | { type: 'day-swap'; id: string; label: string; weekday: Weekday; free: MealSlot[]; diet: Record<MealSlot, string> }
+  | {
+      type: 'day-swap';
+      id: string;
+      label: string;
+      weekday: Weekday;
+      free: MealSlot[];
+      diet: Record<MealSlot, string>;
+    }
   /** Opzione del giorno (es. "Cardio extra"): aggiunge quantità a un cibo di uno slot. */
-  | { type: 'day-extra'; id: string; label: string; slot: MealSlot; foods: string[]; add: number; restDaysOnly?: boolean }
+  | {
+      type: 'day-extra';
+      id: string;
+      label: string;
+      slot: MealSlot;
+      foods: string[];
+      add: number;
+      restDaysOnly?: boolean;
+    }
   /** Promemoria quando il peso non cambia nel senso previsto per N settimane. */
   | { type: 'weight-stall'; weeks: number; direction: 'up' | 'down'; text: string };
 

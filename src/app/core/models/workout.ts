@@ -80,6 +80,8 @@ export interface WorkoutSession {
   templateId: string;
   startedAt: string;
   endedAt?: string;
+  /** Seduta n° della settimana scelta a mano (0 = prima), per la rotazione delle schede. */
+  slotIndex?: number;
 }
 
 export interface SetLog {
@@ -91,5 +93,7 @@ export interface SetLog {
   set: number;
   kg: number;
   reps: number;
+  /** Nota libera sulla serie ("presa larga", "dolore al gomito"…). */
+  note?: string;
   at: string;
 }

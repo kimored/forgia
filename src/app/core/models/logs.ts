@@ -18,6 +18,10 @@ export interface DayOptions {
   date: string;
   /** Opzioni del giorno previste dal piano (regole day-swap / day-extra), per id. */
   toggles?: Record<string, boolean>;
+  /** Palestra spostata: true = ci si allena questo giorno, false = no (assente = come da profilo). */
+  gym?: boolean;
+  /** Giorni invertiti: per i pasti si usa il giorno del piano di quest'altra data. */
+  planFrom?: string;
 }
 
 export interface HabitLog {

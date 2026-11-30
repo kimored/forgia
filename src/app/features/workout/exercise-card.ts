@@ -1,4 +1,13 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, input, output, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  computed,
+  inject,
+  input,
+  output,
+  signal,
+} from '@angular/core';
 import { WorkoutStore } from '../../core/data/workout.store';
 import { exerciseImages, suggestion, type PlannedExercise } from '../../core/domain/workout';
 import type { ExerciseInfo, WorkoutSession } from '../../core/models/workout';
@@ -8,6 +17,12 @@ export interface SetDone {
   set: number;
   kg: number;
   reps: number;
+  note?: string;
+}
+
+export interface SetRef {
+  exercise: PlannedExercise;
+  set: number;
 }
 
 /** Esercizio della scheda: immagini, tecnica, progressione e registro delle serie. */
@@ -25,6 +40,8 @@ export class ExerciseCard {
   readonly index = input(0);
   readonly compact = input(false);
   readonly done = output<SetDone>();
+  readonly edit = output<SetDone>();
+  readonly undo = output<SetRef>();
   readonly history = output<string>();
   readonly swap = output<string>();
   readonly detail = output<ExerciseInfo>();
@@ -42,38 +59,44 @@ export class ExerciseCard {
     }
   }
 
-  protected readonly last = computed(() => this.store.history(this.planned().info.id, this.session()?.id)[0]);
+  protected readonly last = computed(
+    () => this.store.history(this.planned().info.id, this.session()?.id)[0],
+  );
   protected readonly hint = computed(() => suggestion(this.planned(), this.last()));
 
   /** Serie già registrate in questa seduta. */
   private readonly logged = computed(() => {
     const s = this.session();
-    if (!s?.id) return new Map<number, { kg: number; reps: number }>();
+    if (!s?.id) return new Map<number, { kg: number; reps: number; note?: string }>();
     return new Map(
       this.store
         .setsOf(s.id)
         .filter((l) => l.exercise === this.planned().info.id)
-        .map((l) => [l.set, { kg: l.kg, reps: l.reps }]),
+        .map((l) => [l.set, { kg: l.kg, reps: l.reps, note: l.note }]),
     );
   });
 
-  /** Valori modificati a mano prima di confermare la serie. */
-  private readonly drafts = signal(new Map<number, { kg?: number; reps?: number }>());
+  /** Valori scritti a mano prima di confermare la serie (null = campo svuotato). */
+  private readonly drafts = signal(new Map<number, Draft>());
+  /** Serie con il campo nota aperto. */
+  protected readonly noteOpen = signal(new Set<number>());
 
   protected readonly rows = computed(() => {
     const p = this.planned();
     const logged = this.logged();
     const drafts = this.drafts();
     const last = this.last();
-    const hint = this.hint();
     return Array.from({ length: p.sets }, (_, i) => {
       const n = i + 1;
       const done = logged.get(n);
-      const prev = last?.sets[i];
-      // Precompilazione: serie già fatta → bozza → suggerimento → volta scorsa.
-      const kg = drafts.get(n)?.kg ?? done?.kg ?? hint?.kg ?? prev?.kg ?? null;
-      const reps = drafts.get(n)?.reps ?? done?.reps ?? hint?.reps ?? prev?.reps ?? p.range.max;
-      return { n, kg, reps, done: !!done, prev };
+      const draft = drafts.get(n) ?? {};
+      // La serie della volta scorsa resta l'ultima serie disponibile se oggi se ne fanno di più.
+      const prev = last?.sets[i] ?? last?.sets.at(-1);
+      // Precompilazione: bozza → serie già fatta → volta scorsa. Il suggerimento resta solo un testo.
+      const kg = 'kg' in draft ? (draft.kg ?? null) : (done?.kg ?? prev?.kg ?? null);
+      const reps = 'reps' in draft ? (draft.reps ?? null) : (done?.reps ?? prev?.reps ?? null);
+      const note = 'note' in draft ? (draft.note ?? '') : (done?.note ?? '');
+      return { n, kg, reps, note, done: !!done, prev, prevNote: last?.sets[i]?.note };
     });
   });
 
@@ -85,27 +108,73 @@ export class ExerciseCard {
     return a === b ? f(a) : `${a}–${f(b)}`;
   }
 
-  private setDraft(n: number, patch: { kg?: number; reps?: number }): void {
+  private setDraft(n: number, patch: Draft): void {
     const next = new Map(this.drafts());
     next.set(n, { ...next.get(n), ...patch });
     this.drafts.set(next);
   }
 
-  protected step(n: number, field: 'kg' | 'reps', delta: number, current: number | null): void {
-    const base = current ?? 0;
-    const value = Math.max(0, Math.round((base + delta) * 10) / 10);
-    this.setDraft(n, { [field]: value });
-  }
-
-  protected setValue(n: number, field: 'kg' | 'reps', value: string): void {
-    const v = parseFloat(value.replace(',', '.'));
-    if (Number.isFinite(v) && v >= 0) this.setDraft(n, { [field]: v });
-  }
-
-  protected confirm(row: { n: number; kg: number | null; reps: number }): void {
-    this.done.emit({ exercise: this.planned(), set: row.n, kg: row.kg ?? 0, reps: row.reps });
+  private clearDraft(n: number): void {
     const next = new Map(this.drafts());
-    next.delete(row.n);
+    next.delete(n);
     this.drafts.set(next);
   }
+
+  /** Salvato a ogni tasto: niente valori persi se si tocca ✓ prima che il campo perda il focus. */
+  protected setValue(n: number, field: 'kg' | 'reps', value: string): void {
+    this.setDraft(n, { [field]: parseNum(value) });
+  }
+
+  protected setNote(n: number, value: string): void {
+    this.setDraft(n, { note: value });
+  }
+
+  protected toggleNote(n: number): void {
+    const next = new Set(this.noteOpen());
+    if (next.has(n)) next.delete(n);
+    else next.add(n);
+    this.noteOpen.set(next);
+  }
+
+  /**
+   * ✓ su una serie da fare: la registra. ✓ su una serie già fatta: la toglie (errore di tocco).
+   * I valori si rileggono dai campi, così vale sempre quello che si vede.
+   */
+  protected confirm(row: Row, kgEl: HTMLInputElement, repsEl: HTMLInputElement): void {
+    if (row.done) {
+      this.undo.emit({ exercise: this.planned(), set: row.n });
+      this.clearDraft(row.n);
+      return;
+    }
+    const kg = parseNum(kgEl.value) ?? row.kg ?? 0;
+    const reps = parseNum(repsEl.value) ?? row.reps ?? this.planned().range.max;
+    this.done.emit({ exercise: this.planned(), set: row.n, kg, reps, note: row.note });
+    this.clearDraft(row.n);
+  }
+
+  /** Correzione di una serie già registrata (valori o nota): si salva senza ripartire col recupero. */
+  protected saveEdit(row: Row, kgEl: HTMLInputElement, repsEl: HTMLInputElement): void {
+    if (!row.done) return;
+    const kg = parseNum(kgEl.value) ?? row.kg ?? 0;
+    const reps = parseNum(repsEl.value) ?? row.reps ?? 0;
+    this.edit.emit({ exercise: this.planned(), set: row.n, kg, reps, note: row.note });
+    this.clearDraft(row.n);
+  }
+
+  protected fmt(n: number | null): string {
+    return n === null ? '' : String(n).replace('.', ',');
+  }
+}
+
+interface Draft {
+  kg?: number | null;
+  reps?: number | null;
+  note?: string;
+}
+
+type Row = { n: number; kg: number | null; reps: number | null; note: string; done: boolean };
+
+function parseNum(value: string): number | null {
+  const v = parseFloat(value.replace(',', '.').trim());
+  return Number.isFinite(v) && v >= 0 ? Math.round(v * 100) / 100 : null;
 }

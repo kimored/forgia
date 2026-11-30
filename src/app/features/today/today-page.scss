@@ -213,7 +213,12 @@
   padding: 0;
   border: 2px solid color-mix(in srgb, #38bdf8 60%, var(--border));
   border-radius: 4px 4px 9px 9px;
-  background: linear-gradient(to top, #38bdf8 0, #38bdf8 var(--fill, 0%), transparent var(--fill, 0%));
+  background: linear-gradient(
+    to top,
+    #38bdf8 0,
+    #38bdf8 var(--fill, 0%),
+    transparent var(--fill, 0%)
+  );
   transition: --fill 300ms;
   &.full {
     --fill: 85%;
@@ -292,4 +297,42 @@
   .toggle {
     margin-top: 0;
   }
+}
+
+.protein {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 12px;
+  p {
+    margin: 0;
+  }
+  .small {
+    font-size: 0.85rem;
+  }
+}
+.pr-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+.protein .bar {
+  display: block;
+  height: 8px;
+  border-radius: 99px;
+  background: var(--surface-2);
+  overflow: hidden;
+  > span {
+    display: block;
+    height: 100%;
+    background: var(--primary);
+    border-radius: inherit;
+    transition: width 300ms;
+  }
+}
+.pr-swap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
 }

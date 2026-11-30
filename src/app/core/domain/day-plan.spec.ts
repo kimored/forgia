@@ -4,11 +4,13 @@ import type { MealSlot } from '../models/plan';
 import { exampleCatalog as catalog } from './catalog';
 import { addDays } from './dates';
 import { resolveDay, type DayProfile, type ResolvedDay } from './day-plan';
+import type { Weekday } from '../models/plan';
 
 const START = '2026-11-16';
 const profile: DayProfile = { startDate: START, gymDays: [0, 2, 4], times: DEFAULT_TIMES };
 /** Le settimane 1 e 2 del piano di esempio sono scambiate: i test seguono i contenuti di prima. */
-const at = (offset: number) => addDays(START, offset < 7 ? offset + 7 : offset < 14 ? offset - 7 : offset);
+const at = (offset: number) =>
+  addDays(START, offset < 7 ? offset + 7 : offset < 14 ? offset - 7 : offset);
 
 const day = (offset: number, extra: Partial<Parameters<typeof resolveDay>[1]> = {}) =>
   resolveDay(catalog, { date: at(offset), profile, ...extra });
@@ -78,7 +80,9 @@ describe('resolveDay', () => {
   it('regola 5 segue le sostituzioni: frittata a cena → affettato', () => {
     const date = at(1);
     const d = day(1, {
-      logs: [{ date, slot: 'cena', status: 'todo', optionId: 'ce-frittata-insalata-carote', at: '' }],
+      logs: [
+        { date, slot: 'cena', status: 'todo', optionId: 'ce-frittata-insalata-carote', at: '' },
+      ],
     });
     expect(meal(d, 'cena').option?.id).toBe('ce-frittata-insalata-carote');
     expect(meal(d, 'cena').planned?.id).toBe('ce-orata-patate-insalata');
@@ -87,14 +91,19 @@ describe('resolveDay', () => {
 
   it('regola 6: patate sostituite da 40 g di pane se scelte in un giorno di palestra', () => {
     const d = day(0, {
-      logs: [{ date: at(0), slot: 'cena', status: 'todo', optionId: 'ce-orata-patate-insalata', at: '' }],
+      logs: [
+        { date: at(0), slot: 'cena', status: 'todo', optionId: 'ce-orata-patate-insalata', at: '' },
+      ],
     });
     expect(qty(d, 'cena', 'patate')).toBeUndefined();
     expect(qty(d, 'cena', 'pane')).toBe(40);
   });
 
   it('usa gli orari del profilo', () => {
-    const d = resolveDay(catalog, { date: at(0), profile: { ...profile, times: { ...DEFAULT_TIMES, pranzo: '13:00' } } });
+    const d = resolveDay(catalog, {
+      date: at(0),
+      profile: { ...profile, times: { ...DEFAULT_TIMES, pranzo: '13:00' } },
+    });
     expect(meal(d, 'pranzo').time).toBe('13:00');
   });
 
@@ -102,5 +111,31 @@ describe('resolveDay', () => {
     const d = resolveDay(catalog, { date: at(1), profile: { ...profile, gymDays: [1, 3] } });
     expect(d.gym).toBe(true);
     expect(qty(d, 'cena', 'pane')).toBe(40);
+  });
+});
+
+describe('spostamenti e giorni invertiti', () => {
+  const profile = { startDate: '2026-11-16', gymDays: [0, 2, 4] as Weekday[], times: {} };
+
+  it('palestra spostata a un giorno di riposo porta con sé il post-allenamento', () => {
+    const thu = resolveDay(catalog, {
+      date: '2026-11-19',
+      profile,
+      options: { date: '2026-11-19', gym: true },
+    });
+    expect(thu.gym).toBe(true);
+    expect(thu.meals.some((m) => m.slot === 'post')).toBe(true);
+  });
+
+  it('planFrom usa il menu di un altro giorno', () => {
+    const fri = resolveDay(catalog, { date: '2026-11-20', profile });
+    const thu = resolveDay(catalog, {
+      date: '2026-11-19',
+      profile,
+      options: { date: '2026-11-19', planFrom: '2026-11-20' },
+    });
+    expect(thu.meals.find((m) => m.slot === 'pranzo')?.planned?.id).toBe(
+      fri.meals.find((m) => m.slot === 'pranzo')?.planned?.id,
+    );
   });
 });

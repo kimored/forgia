@@ -383,7 +383,9 @@ details summary {
   line-height: 1;
   box-shadow: 0 6px 18px rgb(0 0 0 / 0.25);
   opacity: 0.92;
-  transition: transform 200ms, opacity 200ms;
+  transition:
+    transform 200ms,
+    opacity 200ms;
   &.open {
     transform: rotate(45deg);
     opacity: 1;
