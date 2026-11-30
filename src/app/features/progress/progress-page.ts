@@ -6,7 +6,14 @@ import { ProfileService } from '../../core/data/profile.service';
 import { ProgressStore } from '../../core/data/progress.store';
 import { WorkoutStore } from '../../core/data/workout.store';
 import type { MeasurementEntry } from '../../core/data/db';
-import { addDays, mondayOf, parseIsoDate, today, weekdayOf, type IsoDate } from '../../core/domain/dates';
+import {
+  addDays,
+  mondayOf,
+  parseIsoDate,
+  today,
+  weekdayOf,
+  type IsoDate,
+} from '../../core/domain/dates';
 import { adherence, projectionSeries, waistAlert, weightStalled } from '../../core/domain/progress';
 import { parseScaleWords, SCALE_FIELD_LABELS, type ScaleField } from '../../core/domain/scale-ocr';
 import { OcrLoadError, OcrService } from '../../core/platform/ocr.service';
@@ -20,7 +27,15 @@ const MEASURES: { key: keyof Omit<MeasurementEntry, 'date'>; label: string }[] =
   { key: 'chestCm', label: 'Petto' },
   { key: 'thighCm', label: 'Coscia' },
 ];
-const EXTRA_FIELDS: ScaleField[] = ['bmi', 'skeletalMusclePct', 'proteinPct', 'visceralFat', 'waterPct', 'boneKg', 'metabolicAge'];
+const EXTRA_FIELDS: ScaleField[] = [
+  'bmi',
+  'skeletalMusclePct',
+  'proteinPct',
+  'visceralFat',
+  'waterPct',
+  'boneKg',
+  'metabolicAge',
+];
 
 @Component({
   selector: 'app-progress-page',
@@ -94,17 +109,37 @@ export class ProgressPage {
       }
       return undefined;
     };
-    const out: { label: string; value: number; unit: string; diff: number | null; icon: string }[] = [];
-    const add = (label: string, icon: string, unit: string, get: (x: (typeof w)[number]) => number | undefined) => {
+    const out: { label: string; value: number; unit: string; diff: number | null; icon: string }[] =
+      [];
+    const add = (
+      label: string,
+      icon: string,
+      unit: string,
+      get: (x: (typeof w)[number]) => number | undefined,
+    ) => {
       const v = get(l);
       if (v === undefined) return;
       const p = prevOf(get);
-      out.push({ label, icon, unit, value: v, diff: p === undefined ? null : Math.round((v - p) * 10) / 10 });
+      out.push({
+        label,
+        icon,
+        unit,
+        value: v,
+        diff: p === undefined ? null : Math.round((v - p) * 10) / 10,
+      });
     };
     add('Grasso corporeo', '💧', '%', (x) => x.fatPct);
     add('Massa muscolare', '💪', 'kg', (x) => x.muscleKg);
     add('BMR', '🔥', 'kcal', (x) => x.bmrKcal);
-    const icons: Record<string, string> = { bmi: '📐', skeletalMusclePct: '🦴', proteinPct: '🥚', visceralFat: '🎯', waterPct: '🌊', boneKg: '🦴', metabolicAge: '⏳' };
+    const icons: Record<string, string> = {
+      bmi: '📐',
+      skeletalMusclePct: '🦴',
+      proteinPct: '🥚',
+      visceralFat: '🎯',
+      waterPct: '🌊',
+      boneKg: '🦴',
+      metabolicAge: '⏳',
+    };
     for (const k of EXTRA_FIELDS) {
       const label = SCALE_FIELD_LABELS[k].replace(/ \(.*\)$/, '');
       const unit = /\((.*)\)$/.exec(SCALE_FIELD_LABELS[k])?.[1] ?? '';
@@ -115,22 +150,61 @@ export class ProgressPage {
 
   /** Variazioni in percentuale dall'inizio. */
   protected readonly percents = computed(() => {
-    const out: { label: string; pct: number; from: number; to: number; unit: string }[] = [];
-    const push = (label: string, unit: string, list: number[]) => {
+    const out: {
+      label: string;
+      pct: number;
+      diff: number;
+      diffUnit: string;
+      from: number;
+      to: number;
+      unit: string;
+      good: boolean | null;
+    }[] = [];
+    /** better: verso buono della variazione (null = neutro). */
+    const push = (label: string, unit: string, list: number[], better: 1 | -1 | null = 1) => {
       if (list.length < 2 || !list[0]) return;
-      out.push({ label, unit, from: list[0], to: list.at(-1)!, pct: ((list.at(-1)! - list[0]) / list[0]) * 100 });
+      const from = list[0];
+      const to = list.at(-1)!;
+      const diff = Math.round((to - from) * 10) / 10;
+      out.push({
+        label,
+        unit,
+        from,
+        to,
+        diff,
+        // Il grasso è già una percentuale: la differenza è in punti, non in %.
+        diffUnit: unit === '%' ? (Math.abs(diff) === 1 ? 'punto' : 'punti') : unit,
+        pct: ((to - from) / from) * 100,
+        good: diff === 0 || better === null ? null : Math.sign(diff) === better,
+      });
     };
     const w = this.store.weights();
     const s = this.store.start();
     push('Peso', 'kg', [...(s ? [s.kg] : []), ...w.map((x) => x.kg)]);
     const b = this.startBody();
-    push('Grasso', '%', [...(b?.fatPct ? [b.fatPct] : []), ...w.flatMap((x) => (x.fatPct ? [x.fatPct] : []))]);
-    push('Muscoli', 'kg', [...(b?.muscleKg ? [b.muscleKg] : []), ...w.flatMap((x) => (x.muscleKg ? [x.muscleKg] : []))]);
-    for (const m of MEASURES) push(m.label, 'cm', this.store.measurements().flatMap((x) => (x[m.key] !== undefined ? [x[m.key]!] : [])));
+    push(
+      'Grasso',
+      '%',
+      [...(b?.fatPct ? [b.fatPct] : []), ...w.flatMap((x) => (x.fatPct ? [x.fatPct] : []))],
+      -1,
+    );
+    push('Muscoli', 'kg', [
+      ...(b?.muscleKg ? [b.muscleKg] : []),
+      ...w.flatMap((x) => (x.muscleKg ? [x.muscleKg] : [])),
+    ]);
+    for (const m of MEASURES)
+      push(
+        m.label,
+        'cm',
+        this.store.measurements().flatMap((x) => (x[m.key] !== undefined ? [x[m.key]!] : [])),
+        m.key === 'waistCm' ? -1 : 1,
+      );
     return out;
   });
 
-  protected readonly stonks = computed(() => this.store.weights().map((w) => ({ date: w.date, value: w.kg })));
+  protected readonly stonks = computed(() =>
+    this.store.weights().map((w) => ({ date: w.date, value: w.kg })),
+  );
 
   // ---------- Peso ----------
 
@@ -150,10 +224,20 @@ export class ProgressPage {
       const until = addDays(last > this.todayDate ? last : this.todayDate, 28);
       const colors = ['var(--c-pranzo)', 'var(--c-colazione)', 'var(--c-cena)'];
       projectionSeries(this.plans.plan(), start.kg, start.date, until).forEach((p, i) =>
-        series.push({ label: p.label, points: p.points, color: colors[i % colors.length], dashed: true }),
+        series.push({
+          label: p.label,
+          points: p.points,
+          color: colors[i % colors.length],
+          dashed: true,
+        }),
       );
     }
-    series.unshift({ label: 'Il tuo peso', points: weights.map((w) => ({ date: w.date, value: w.kg })), color: 'var(--primary)', dots: true });
+    series.unshift({
+      label: 'Il tuo peso',
+      points: weights.map((w) => ({ date: w.date, value: w.kg })),
+      color: 'var(--primary)',
+      dots: true,
+    });
     return series;
   });
 
@@ -161,15 +245,33 @@ export class ProgressPage {
   protected readonly stall = computed(() => {
     const rule = this.plans.catalog().rules.find((r) => r.type === 'weight-stall');
     if (!rule || rule.type !== 'weight-stall') return null;
-    return weightStalled(this.store.weights(), rule.weeks, rule.direction, this.todayDate) ? rule.text : null;
+    return weightStalled(this.store.weights(), rule.weeks, rule.direction, this.todayDate)
+      ? rule.text
+      : null;
   });
 
-  protected readonly form = signal<{ date: IsoDate; kg: string; fat: string; muscle: string; bmr: string; extra: Record<string, number> }>(this.emptyForm());
-  protected readonly scan = signal<{ state: 'idle' | 'busy' | 'done' | 'error'; text?: string }>({ state: 'idle' });
+  protected readonly form = signal<{
+    date: IsoDate;
+    kg: string;
+    fat: string;
+    muscle: string;
+    bmr: string;
+    extra: Record<string, number>;
+  }>(this.emptyForm());
+  protected readonly scan = signal<{ state: 'idle' | 'busy' | 'done' | 'error'; text?: string }>({
+    state: 'idle',
+  });
   protected readonly saved = signal(false);
 
   private emptyForm() {
-    return { date: today(), kg: '', fat: '', muscle: '', bmr: '', extra: {} as Record<string, number> };
+    return {
+      date: today(),
+      kg: '',
+      fat: '',
+      muscle: '',
+      bmr: '',
+      extra: {} as Record<string, number>,
+    };
   }
 
   protected patchForm(p: Partial<ReturnType<ProgressPage['emptyForm']>>): void {
@@ -210,7 +312,10 @@ export class ProgressPage {
     try {
       const { reading, fields } = parseScaleWords(await this.ocr.words(file));
       if (!fields.length) {
-        this.scan.set({ state: 'error', text: 'Non ho trovato valori nello screenshot: inseriscili a mano.' });
+        this.scan.set({
+          state: 'error',
+          text: 'Non ho trovato valori nello screenshot: inseriscili a mano.',
+        });
         return;
       }
       const s = (n?: number) => (n === undefined ? '' : String(n).replace('.', ','));
@@ -224,11 +329,17 @@ export class ProgressPage {
         bmr: s(reading.bmrKcal),
         extra,
       });
-      this.scan.set({ state: 'done', text: `Letti ${fields.length} valori${reading.date ? ' (pesata del ' + reading.date.split('-').reverse().join('/') + ')' : ''}: controlla e salva.` });
+      this.scan.set({
+        state: 'done',
+        text: `Letti ${fields.length} valori${reading.date ? ' (pesata del ' + reading.date.split('-').reverse().join('/') + ')' : ''}: controlla e salva.`,
+      });
     } catch (e) {
       this.scan.set({
         state: 'error',
-        text: e instanceof OcrLoadError ? `Non riesco a caricare il motore di lettura (${e.message}).` : 'Lettura non riuscita: inserisci i valori a mano.',
+        text:
+          e instanceof OcrLoadError
+            ? `Non riesco a caricare il motore di lettura (${e.message}).`
+            : 'Lettura non riuscita: inserisci i valori a mano.',
       });
     }
   }
@@ -242,12 +353,24 @@ export class ProgressPage {
   protected readonly composition = computed<TimeSeries[]>(() => {
     const w = this.store.weights();
     return [
-      { label: 'Grasso %', points: w.filter((x) => x.fatPct).map((x) => ({ date: x.date, value: x.fatPct! })), color: 'var(--c-colazione)', dots: true },
+      {
+        label: 'Grasso %',
+        points: w.filter((x) => x.fatPct).map((x) => ({ date: x.date, value: x.fatPct! })),
+        color: 'var(--c-colazione)',
+        dots: true,
+      },
     ];
   });
   protected readonly muscle = computed<TimeSeries[]>(() => {
     const w = this.store.weights();
-    return [{ label: 'Massa muscolare', points: w.filter((x) => x.muscleKg).map((x) => ({ date: x.date, value: x.muscleKg! })), color: 'var(--c-spuntino)', dots: true }];
+    return [
+      {
+        label: 'Massa muscolare',
+        points: w.filter((x) => x.muscleKg).map((x) => ({ date: x.date, value: x.muscleKg! })),
+        color: 'var(--c-spuntino)',
+        dots: true,
+      },
+    ];
   });
   protected readonly startBody = computed(() => this.profiles.effective().body);
 
@@ -315,8 +438,19 @@ export class ProgressPage {
       const from = monday < start ? start : monday;
       const to = sunday > this.todayDate ? this.todayDate : sunday;
       const a = adherence(resolve, from, to);
-      const done = new Set(sessions.filter((s) => s.date >= monday && s.date <= sunday && s.id && withSets.has(s.id)).map((s) => s.date)).size;
-      out.push({ monday, jsDate: parseIsoDate(monday), adherence: a, sessions: done, target, dots: Array.from({ length: target }, (_, k) => k < done) });
+      const done = new Set(
+        sessions
+          .filter((s) => s.date >= monday && s.date <= sunday && s.id && withSets.has(s.id))
+          .map((s) => s.date),
+      ).size;
+      out.push({
+        monday,
+        jsDate: parseIsoDate(monday),
+        adherence: a,
+        sessions: done,
+        target,
+        dots: Array.from({ length: target }, (_, k) => k < done),
+      });
     }
     return out;
   });
