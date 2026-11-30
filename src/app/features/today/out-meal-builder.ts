@@ -27,13 +27,16 @@ import type { MealSlot } from '../../core/models/plan';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="out">
-      <h4>🍔 Mangiato fuori</h4>
+      <h4>🍔 Fuori, delivery o piatto pronto</h4>
       <p class="muted small">
-        Tocca cosa c'era: le porzioni sono quelle tipiche di un locale. Con − e + scegli mezza
+        Scegli il piatto, oppure componi il panino dal pane in poi: le porzioni sono quelle tipiche. Con − e + scegli mezza
         porzione, doppia…
       </p>
 
-      <div class="tabs" role="tablist">
+      <input class="search" type="search" placeholder="Cerca (es. carbonara, uramaki, diavola…)" [value]="query()"
+             (input)="query.set($any($event.target).value)" aria-label="Cerca un cibo" />
+
+      <div class="tabs" role="tablist" [hidden]="!!query().trim()">
         @for (g of groups; track g.id) {
           <button
             type="button"
@@ -52,7 +55,7 @@ import type { MealSlot } from '../../core/models/plan';
       </div>
 
       <div class="chips">
-        @for (it of itemsOf(tab()); track it.id) {
+        @for (it of visible(); track it.id) {
           <button
             type="button"
             class="chip"
@@ -65,6 +68,8 @@ import type { MealSlot } from '../../core/models/plan';
           </button>
         }
       </div>
+
+      @if (query().trim() && !visible().length) { <p class="muted small">Nessun risultato: prova con un'altra parola.</p> }
 
       @if (chosen().length) {
         <ul class="chosen">
@@ -99,7 +104,7 @@ import type { MealSlot } from '../../core/models/plan';
           <p class="warn small">🍬 {{ sugarWarn() }}</p>
         }
       } @else {
-        <p class="muted small">Ancora niente: comincia dal pane o dalla base.</p>
+        <p class="muted small">Ancora niente: scegli un piatto, una pizza o comincia dal pane.</p>
       }
 
       <label class="title">
@@ -136,6 +141,7 @@ import type { MealSlot } from '../../core/models/plan';
       font-size: 0.8rem;
       margin: 0;
     }
+    .search { min-height: 42px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); color: inherit; padding: 0 12px; font-size: 1rem; }
     .tabs {
       display: flex;
       gap: 6px;
@@ -273,12 +279,19 @@ export class OutMealBuilder {
 
   protected readonly groups = OUT_GROUPS;
   protected readonly round = round;
-  protected readonly tab = signal<OutGroup>('base');
+  protected readonly tab = signal<OutGroup>('piatti');
   private readonly picks = signal(new Map<string, number>());
   protected readonly title = signal('');
 
   private readonly byId = new Map(OUT_ITEMS.map((i) => [i.id, i]));
   private readonly foods = new Map(OUT_FOODS.map((f) => [f.id, f]));
+
+  protected readonly query = signal('');
+  protected readonly visible = computed(() => {
+    const q = norm(this.query());
+    if (!q) return this.itemsOf(this.tab());
+    return OUT_ITEMS.filter((i) => q.split(' ').every((w) => norm(i.name).includes(w))).slice(0, 40);
+  });
 
   protected itemsOf(g: OutGroup): OutItem[] {
     return OUT_ITEMS.filter((i) => i.group === g);
@@ -337,20 +350,25 @@ export class OutMealBuilder {
             (c.qty === 0.5 ? '½ ' : c.qty > 1 ? `${this.fmt(c.qty)}× ` : '') +
             c.item.name.toLowerCase(),
         );
-    const main = names(['base', 'carne', 'formaggi', 'verdure', 'extra']);
+    const main = names(['piatti', 'pizza', 'sushi', 'base', 'carne', 'formaggi', 'verdure', 'extra']);
     const side = names(['contorni', 'bevande', 'dolci']);
     const head = main.length ? main.slice(0, 4).join(', ') + (main.length > 4 ? '…' : '') : '';
     return [head, side.join(', ')].filter(Boolean).join(' + ');
   });
 
   protected async save(): Promise<void> {
-    const name = this.title().trim() || `Fuori: ${this.autoTitle()}`;
+    const auto = this.autoTitle();
+    const name = this.title().trim() || auto.charAt(0).toUpperCase() + auto.slice(1);
     const meal = await this.plans.saveMeal({
       slots: [this.slot()],
       title: name.length > 90 ? name.slice(0, 88) + '…' : name,
       portions: this.chosen().map((c) => ({ food: c.item.id, qty: c.qty, note: c.item.portion })),
-      notes: ['Mangiato fuori: valori stimati su porzioni tipiche.'],
+      notes: ['Valori stimati su porzioni tipiche.'],
     });
     this.created.emit(meal.id);
   }
+}
+
+function norm(s: string): string {
+  return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim();
 }
