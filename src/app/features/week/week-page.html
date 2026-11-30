@@ -56,8 +56,8 @@
   </p>
 } @else {
   <p class="swap-hint muted small">
-    Trascina la maniglia ⠿ di un giorno su un altro per invertirli (menu e palestra), o toccale una
-    dopo l'altra.
+    Per invertire due giorni (menu e palestra): tieni premuto un giorno e trascinalo sull'altro,
+    oppure tocca le maniglie ⠿ di entrambi.
   </p>
 }
 
@@ -69,6 +69,8 @@
         <th scope="col"><span class="sr-only">Pasto</span></th>
         @for (d of days(); track d.date) {
           <th
+            (pointerdown)="pressStart($event, d.date)"
+            [class.lifted]="dragFrom() === d.date"
             scope="col"
             [class.today]="d.date === todayDate"
             [attr.data-date]="d.date"
@@ -80,10 +82,7 @@
               class="handle"
               [attr.aria-label]="'Inverti ' + d.short + ' con un altro giorno'"
               title="Trascina su un altro giorno per invertirli"
-              (pointerdown)="onHandleDown($event, d.date)"
-              (pointermove)="onHandleMove($event)"
-              (pointerup)="onHandleUp()"
-              (pointercancel)="onHandleCancel()"
+              (pointerdown)="pressStart($event, d.date, true)"
             >
               ⠿
             </button>
@@ -140,6 +139,8 @@
   @for (d of list(); track d.date) {
     <li
       class="card day"
+      (pointerdown)="pressStart($event, d.date)"
+      [class.lifted]="dragFrom() === d.date"
       [class.today]="d.date === todayDate"
       [attr.data-date]="d.date"
       [class.drop]="dragOver() === d.date"
@@ -150,10 +151,7 @@
           type="button"
           class="handle"
           [attr.aria-label]="'Inverti ' + d.short + ' con un altro giorno'"
-          (pointerdown)="onHandleDown($event, d.date)"
-          (pointermove)="onHandleMove($event)"
-          (pointerup)="onHandleUp()"
-          (pointercancel)="onHandleCancel()"
+          (pointerdown)="pressStart($event, d.date, true)"
         >
           ⠿
         </button>
