@@ -125,12 +125,17 @@
               </p>
             }
           } @else if (pr.free) {
-            <p class="muted small">Ci sono pasti liberi: conta solo quello che è nel piano.</p>
-          } @else if (pr.total.p < pr.target - 10) {
-            <p class="small">
-              Oggi niente post-allenamento: mancano circa
-              {{ pr.target - pr.total.p | number: '1.0-0' }} g di proteine.
+            <p class="muted small">
+              Ci sono pasti liberi non ancora compilati: aprili e usa "🍔 Fuori / pronto" per contarli.
             </p>
+          } @else if (pr.reference && pr.total.p < pr.reference - 10) {
+            <p class="small">
+              Mancano circa {{ pr.reference - pr.total.p | number: '1.0-0' }} g di proteine rispetto
+              a quanto prevedeva il piano per oggi.
+            </p>
+          }
+          @if (!pr.hasPost && pr.total.p >= pr.target) {
+            <p class="small">✓ Fabbisogno di proteine raggiunto.</p>
           }
           @if (pr.swap; as sw) {
             <div class="pr-swap">

@@ -102,10 +102,14 @@ export class TodayPage {
     const plannedP = sumMacros(
       planned.meals.filter((m) => !m.free).map((m) => portionsMacros(foods, m.portions)),
     ).p;
-    // Con pasti liberi non si sa cosa si mangia: niente proposte, solo il conteggio.
+    // Con pasti liberi (ancora da compilare) non si sa cosa si mangia: niente proposte.
     const free = day.meals.some((m) => m.free);
-    const target = free ? this.proteinTarget() : Math.round(plannedP);
-    const a = proteinAdvice(foods, day.meals, free ? 0 : target, post, (slot) =>
+    // Se il piano prevedeva pasti liberi, le sue proteine non sono un riferimento completo.
+    const plannedFree = planned.meals.some((m) => m.free);
+    // In barra sempre il fabbisogno; per le proposte, quanto prevedeva il piano per quel giorno.
+    const target = this.proteinTarget();
+    const reference = free ? 0 : plannedFree ? target : Math.round(plannedP);
+    const a = proteinAdvice(foods, day.meals, reference, post, (slot) =>
       this.store
         .variants(this.date(), slot)
         .filter((v) => !v.warnings.some((w) => w.level === 'warn'))
@@ -118,6 +122,7 @@ export class TodayPage {
       shakeNeeded,
       need: this.proteinTarget(),
       target,
+      reference,
       free,
       line: macrosLine(a.total),
       pct: Math.min(100, (a.total.p / Math.max(1, target)) * 100),
