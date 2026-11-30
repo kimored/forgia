@@ -20,10 +20,13 @@ import { OcrLoadError, OcrService } from '../../core/platform/ocr.service';
 import { TimeChart, type TimeSeries } from '../../shared/ui/time-chart';
 import { StonksChart } from '../../shared/ui/stonks-chart';
 import { BottomSheet } from '../../shared/ui/bottom-sheet';
+import { PhotosCard } from './photos-card';
+import { BloatingCard } from './bloating-card';
 
 const MEASURES: { key: keyof Omit<MeasurementEntry, 'date'>; label: string }[] = [
   { key: 'waistCm', label: 'Girovita' },
-  { key: 'armCm', label: 'Braccio' },
+  { key: 'armCm', label: 'Braccio rilassato' },
+  { key: 'armFlexCm', label: 'Braccio contratto' },
   { key: 'chestCm', label: 'Petto' },
   { key: 'thighCm', label: 'Coscia' },
 ];
@@ -39,7 +42,7 @@ const EXTRA_FIELDS: ScaleField[] = [
 
 @Component({
   selector: 'app-progress-page',
-  imports: [DatePipe, DecimalPipe, KeyValuePipe, TimeChart, StonksChart, BottomSheet],
+  imports: [DatePipe, DecimalPipe, KeyValuePipe, TimeChart, StonksChart, BottomSheet, PhotosCard, BloatingCard],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './progress-page.html',
   styleUrl: './progress-page.scss',
@@ -128,8 +131,8 @@ export class ProgressPage {
         diff: p === undefined ? null : Math.round((v - p) * 10) / 10,
       });
     };
-    add('Grasso corporeo', '💧', '%', (x) => x.fatPct);
     add('Massa muscolare', '💪', 'kg', (x) => x.muscleKg);
+    add('Grasso (stima)', '💧', '%', (x) => x.fatPct);
     add('BMR', '🔥', 'kcal', (x) => x.bmrKcal);
     const icons: Record<string, string> = {
       bmi: '📐',
@@ -182,12 +185,6 @@ export class ProgressPage {
     const s = this.store.start();
     push('Peso', 'kg', [...(s ? [s.kg] : []), ...w.map((x) => x.kg)]);
     const b = this.startBody();
-    push(
-      'Grasso',
-      '%',
-      [...(b?.fatPct ? [b.fatPct] : []), ...w.flatMap((x) => (x.fatPct ? [x.fatPct] : []))],
-      -1,
-    );
     push('Muscoli', 'kg', [
       ...(b?.muscleKg ? [b.muscleKg] : []),
       ...w.flatMap((x) => (x.muscleKg ? [x.muscleKg] : [])),
@@ -199,6 +196,13 @@ export class ProgressPage {
         this.store.measurements().flatMap((x) => (x[m.key] !== undefined ? [x[m.key]!] : [])),
         m.key === 'waistCm' ? -1 : 1,
       );
+    // La bilancia a impedenza è poco affidabile sul grasso: dato secondario, senza colore.
+    push(
+      'Grasso (stima bilancia)',
+      '%',
+      [...(b?.fatPct ? [b.fatPct] : []), ...w.flatMap((x) => (x.fatPct ? [x.fatPct] : []))],
+      null,
+    );
     return out;
   });
 
@@ -207,6 +211,32 @@ export class ProgressPage {
   );
 
   // ---------- Peso ----------
+
+  /** Media mobile settimanale: media delle pesate degli ultimi 7 giorni, e della settimana prima. */
+  protected readonly weeklyAvg = computed(() => {
+    const w = this.store.weights();
+    const last = w.at(-1);
+    if (!last) return null;
+    const avg = (from: IsoDate, to: IsoDate) => {
+      const xs = w.filter((x) => x.date >= from && x.date <= to).map((x) => x.kg);
+      return xs.length ? { kg: xs.reduce((a, b) => a + b, 0) / xs.length, n: xs.length } : null;
+    };
+    const now = avg(addDays(last.date, -6), last.date);
+    const before = avg(addDays(last.date, -13), addDays(last.date, -7));
+    return now ? { kg: now.kg, n: now.n, diff: before ? Math.round((now.kg - before.kg) * 10) / 10 : null } : null;
+  });
+
+  /** Il grafico mostra la media mobile (meno rumore di acqua e cibo), o le singole pesate. */
+  protected readonly chartAvg = signal(true);
+
+  /** Serie della media mobile a 7 giorni, per il grafico. */
+  protected readonly avgPoints = computed(() => {
+    const w = this.store.weights();
+    return w.map((x) => {
+      const xs = w.filter((y) => y.date >= addDays(x.date, -6) && y.date <= x.date).map((y) => y.kg);
+      return { date: x.date, value: Math.round((xs.reduce((a, b) => a + b, 0) / xs.length) * 100) / 100 };
+    });
+  });
 
   protected readonly latest = computed(() => this.store.weights().at(-1) ?? null);
   protected readonly delta = computed(() => {

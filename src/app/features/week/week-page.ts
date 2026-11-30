@@ -6,7 +6,7 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { DatePipe } from '@angular/common';
+import { DatePipe, DecimalPipe } from '@angular/common';
 import { Router } from '@angular/router';
 import { DayStore } from '../../core/data/day.store';
 import {
@@ -21,6 +21,7 @@ import type { ResolvedMeal } from '../../core/domain/day-plan';
 import { weekSummary, weekWarnings } from '../../core/domain/rules';
 import type { MealSlot } from '../../core/models/plan';
 import { slotMeta } from '../../shared/meal-format';
+import { portionsMacros, sumMacros } from '../../core/domain/nutrition';
 
 interface Cell {
   meal: ResolvedMeal | null;
@@ -32,7 +33,7 @@ interface Cell {
 
 @Component({
   selector: 'app-week-page',
-  imports: [DatePipe],
+  imports: [DatePipe, DecimalPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './week-page.html',
   styleUrl: './week-page.scss',
@@ -69,6 +70,24 @@ export class WeekPage {
     from: this.days()[0].jsDate,
     to: this.days()[6].jsDate,
   }));
+  /**
+   * Media al giorno di calorie e proteine: conta la media della settimana, non il singolo giorno.
+   * Si contano i giorni senza pasti liberi da compilare, fino a oggi.
+   */
+  protected readonly averages = computed(() => {
+    const catalog = this.catalog();
+    const foods = (id: string) => catalog.foods.get(id);
+    const done = this.days()
+      .map((d) => d.day)
+      .filter((d) => d.date <= this.todayDate && !d.meals.some((m) => m.free));
+    if (!done.length) return null;
+    const totals = done.map((d) =>
+      sumMacros(d.meals.filter((m) => m.log?.status !== 'skipped').map((m) => portionsMacros(foods, m.portions))),
+    );
+    const avg = (k: 'kcal' | 'p') => totals.reduce((a, t) => a + t[k], 0) / totals.length;
+    return { kcal: avg('kcal'), p: avg('p'), n: done.length, kcalTarget: catalog.meta.kcal, pTarget: catalog.meta.proteinG };
+  });
+
   protected readonly summary = computed(() =>
     weekSummary(this.catalog(), this.store.resolver(), this.monday()),
   );

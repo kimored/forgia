@@ -70,7 +70,7 @@ describe('consumi', () => {
     expect(n.get('proteine')?.mine).toBe(30);
     expect(n.get('creatina')?.mine).toBe(5);
     expect(n.get('pasta')?.other).toBe(120);
-    expect(n.get('pane')).toEqual({ mine: 90, other: 40 });
+    expect(n.get('pane')).toEqual({ mine: 90, other: 80 });
   });
 
   it('giorno di riposo: creatina dall’abitudine del piano, niente proteine', () => {

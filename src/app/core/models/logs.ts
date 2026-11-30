@@ -31,4 +31,8 @@ export interface HabitLog {
   waterMl?: number;
   /** id dei promemoria personali segnati come fatti. */
   reminders?: string[];
+  /** Diario: gonfiore della giornata da 0 (niente) a 5 (molto). */
+  bloating?: number;
+  /** Diario: nota libera sulla giornata. */
+  note?: string;
 }

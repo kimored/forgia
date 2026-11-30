@@ -336,3 +336,40 @@
   align-items: center;
   justify-content: space-between;
 }
+
+.diary {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+  .small {
+    font-size: 0.78rem;
+  }
+}
+.bloat {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 6px;
+  .b {
+    min-height: 44px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: inherit;
+    font-weight: 800;
+    font-size: 1rem;
+    &.on {
+      border-color: transparent;
+      color: #111;
+      background: color-mix(in srgb, var(--warn) calc(var(--lv) * 20%), var(--ok));
+    }
+  }
+}
+.diary .note {
+  min-height: 42px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-2);
+  color: inherit;
+  padding: 0 12px;
+  font-size: 0.95rem;
+}

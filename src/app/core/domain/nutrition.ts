@@ -355,6 +355,14 @@ const DB: DbFood[] = [
   { id: 'pomodori', name: 'Pomodori', n: [18, 0.9, 3, 0.2], tags: ['verdura'] },
   { id: 'peperoni', name: 'Peperoni', n: [26, 0.9, 4.2, 0.3], tags: ['verdura'] },
   { id: 'funghi', name: 'Funghi champignon', n: [22, 3, 1, 0.3], tags: ['verdura'] },
+  { id: 'finocchi', name: 'Finocchi', n: [31, 1.2, 7, 0.2], tags: ['verdura'], aliases: ['finocchi', 'finocchio'] },
+  { id: 'bieta', name: 'Bieta', n: [19, 1.8, 3.7, 0.2], tags: ['verdura'], aliases: ['bieta', 'bietola'] },
+  { id: 'scarola', name: 'Scarola', n: [17, 1.3, 3.4, 0.2], tags: ['verdura'], aliases: ['scarola', 'indivia'] },
+  { id: 'polpo', name: 'Polpo', n: [82, 15, 2.2, 1], tags: ['pesce'], aliases: ['polpo'] },
+  { id: 'seppia', name: 'Seppie', n: [79, 16, 0.8, 0.7], tags: ['pesce'], aliases: ['seppia', 'seppie'] },
+  { id: 'hamburger-pollo', name: 'Hamburger di pollo o tacchino', n: [140, 19, 2, 6], aliases: ['hamburger di pollo', 'hamburger di tacchino'] },
+  { id: 'budino-proteico', name: 'Budino proteico (1 vasetto)', unit: 'pz', n: [160, 20, 15, 3], aliases: ['budino proteico'] },
+  { id: 'tisana-finocchio', name: 'Tisana al finocchio', unit: 'pz', n: [2, 0, 0, 0] },
   { id: 'fagiolini', name: 'Fagiolini', n: [31, 1.8, 4.5, 0.1], tags: ['verdura'] },
 ];
 

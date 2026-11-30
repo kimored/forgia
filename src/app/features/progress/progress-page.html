@@ -33,6 +33,13 @@
           }}{{ sinceLast() | number: '1.1-1' }} kg dalla pesata prima
         </span>
       }
+      @if (weeklyAvg(); as wa) {
+        <span class="pill num avg"
+          >Media 7 giorni: {{ wa.kg | number: '1.1-1' }} kg@if (wa.diff !== null) {
+            · {{ wa.diff > 0 ? '+' : '' }}{{ wa.diff | number: '1.1-1' }} sulla settimana prima
+          }</span
+        >
+      }
       @if (delta() !== null) {
         <span class="pill num"
           >{{ delta()! > 0 ? '+' : '' }}{{ delta() | number: '1.1-1' }} kg dall'inizio</span
@@ -109,8 +116,16 @@
 <!-- ---------- Grafico stonks ---------- -->
 <section class="card">
   <h2>Andamento del peso</h2>
+  <div class="seg" role="group" aria-label="Tipo di grafico">
+    <button type="button" [class.on]="chartAvg()" [attr.aria-pressed]="chartAvg()" (click)="chartAvg.set(true)">
+      Media 7 giorni
+    </button>
+    <button type="button" [class.on]="!chartAvg()" [attr.aria-pressed]="!chartAvg()" (click)="chartAvg.set(false)">
+      Pesate del giorno
+    </button>
+  </div>
   <app-stonks-chart
-    [points]="stonks()"
+    [points]="chartAvg() ? avgPoints() : stonks()"
     unit="kg"
     ariaLabel="Andamento del peso"
     empty="Inserisci almeno due pesate per vedere il grafico."
@@ -211,6 +226,10 @@
     <p class="muted small">Nessuna misura ancora: tocca + in basso.</p>
   }
 </section>
+
+<app-photos-card />
+
+<app-bloating-card />
 
 <!-- ---------- Aderenza ---------- -->
 <section class="card">

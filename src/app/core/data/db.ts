@@ -23,8 +23,18 @@ export interface MeasurementEntry {
   date: string;
   waistCm?: number;
   armCm?: number;
+  /** Braccio contratto. */
+  armFlexCm?: number;
   chestCm?: number;
   thighCm?: number;
+}
+
+/** Foto di confronto (ridotte e compresse, come data URL: entrano nel backup JSON). */
+export interface PhotoEntry {
+  id?: number;
+  date: string;
+  pose: 'fronte' | 'profilo' | 'schiena';
+  dataUrl: string;
 }
 
 /**
@@ -44,6 +54,7 @@ export class ForgiaDb extends Dexie {
   productSettings!: Table<ProductSettings, string>;
   sessions!: Table<WorkoutSession, number>;
   sets!: Table<SetLog, number>;
+  photos!: Table<PhotoEntry, number>;
 
   constructor(name = 'forgia') {
     super(name);
@@ -68,6 +79,9 @@ export class ForgiaDb extends Dexie {
     this.version(5).stores({
       sessions: '++id, date',
       sets: '++id, sessionId, exercise, date',
+    });
+    this.version(6).stores({
+      photos: '++id, date',
     });
   }
 }

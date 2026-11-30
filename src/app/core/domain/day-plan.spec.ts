@@ -29,8 +29,8 @@ describe('resolveDay', () => {
     expect(d.meals.map((m) => m.slot)).toContain('post');
   });
 
-  it('giorno palestra: 40 g di pane a cena; altrimenti 80 g', () => {
-    expect(qty(day(0), 'cena', 'pane')).toBe(40);
+  it('cena sempre con 80 g di pane, anche nei giorni di palestra', () => {
+    expect(qty(day(0), 'cena', 'pane')).toBe(80);
     expect(qty(day(3), 'cena', 'pane')).toBe(80); // gio sett. 1, salmone
   });
 
@@ -89,14 +89,14 @@ describe('resolveDay', () => {
     expect(meal(d, 'spuntino1').option?.id).toBe('sp1-affettato');
   });
 
-  it('regola 6: patate sostituite da 40 g di pane se scelte in un giorno di palestra', () => {
+  it('patate a cena anche nei giorni di palestra, con 80 g di pane', () => {
     const d = day(0, {
       logs: [
         { date: at(0), slot: 'cena', status: 'todo', optionId: 'ce-orata-patate-insalata', at: '' },
       ],
     });
-    expect(qty(d, 'cena', 'patate')).toBeUndefined();
-    expect(qty(d, 'cena', 'pane')).toBe(40);
+    expect(qty(d, 'cena', 'patate')).toBe(250);
+    expect(qty(d, 'cena', 'pane')).toBe(80);
   });
 
   it('usa gli orari del profilo', () => {
@@ -110,7 +110,7 @@ describe('resolveDay', () => {
   it('giorni di palestra personalizzati', () => {
     const d = resolveDay(catalog, { date: at(1), profile: { ...profile, gymDays: [1, 3] } });
     expect(d.gym).toBe(true);
-    expect(qty(d, 'cena', 'pane')).toBe(40);
+    expect(d.meals.map((m) => m.slot)).toContain('post');
   });
 });
 

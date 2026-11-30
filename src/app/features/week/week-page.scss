@@ -344,3 +344,12 @@ th[data-date] {
   outline-style: solid;
   background: color-mix(in srgb, var(--primary) 10%, transparent);
 }
+
+.avg {
+  margin: 0 0 10px;
+  font-size: 0.9rem;
+  .small {
+    display: block;
+    font-size: 0.75rem;
+  }
+}

@@ -19,6 +19,13 @@
 </header>
 
 <section class="card summary">
+  @if (averages(); as av) {
+    <p class="avg num">
+      Media al giorno: <strong>{{ av.kcal | number: '1.0-0' }} kcal</strong>@if (av.kcalTarget) { / {{ av.kcalTarget }} }
+      · <strong>{{ av.p | number: '1.0-0' }} g proteine</strong>@if (av.pTarget) { / {{ av.pTarget }} }
+      <span class="muted small">({{ av.n }} {{ av.n === 1 ? 'giorno contato' : 'giorni contati' }}: esclusi quelli futuri o con pasti liberi da compilare)</span>
+    </p>
+  }
   @if (summary().length) {
     <div class="stats">
       @for (c of summary(); track c.tag) {
