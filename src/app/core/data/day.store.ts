@@ -288,6 +288,19 @@ export class DayStore {
     return this.patchHabits(date, (h) => ({ ...h, waterMl: Math.max(0, (h.waterMl ?? 0) + ml) }));
   }
 
+  /** Diario: gonfiore 0–5 (toccando di nuovo lo stesso valore si toglie). */
+  setBloating(date: IsoDate, value: number): Promise<void> {
+    return this.patchHabits(date, (h) => {
+      const next = { ...h, bloating: h.bloating === value ? undefined : value };
+      if (next.bloating === undefined) delete next.bloating;
+      return next;
+    });
+  }
+
+  setDayNote(date: IsoDate, note: string): Promise<void> {
+    return this.patchHabits(date, (h) => ({ ...h, note: note.trim() || undefined }));
+  }
+
   toggleReminder(date: IsoDate, id: string): Promise<void> {
     return this.patchHabits(date, (h) => {
       const set = new Set(h.reminders ?? []);
