@@ -16,6 +16,7 @@ import {
   type Macros,
 } from '../../core/domain/nutrition';
 import { MealBuilder } from './meal-builder';
+import { OutMealBuilder } from './out-meal-builder';
 import { PlanService } from '../../core/data/plan.service';
 import type { ResolvedMeal } from '../../core/domain/day-plan';
 import type { Variant } from '../../core/domain/rules';
@@ -45,7 +46,7 @@ interface Item {
 @Component({
   selector: 'app-meal-detail',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [MealBuilder],
+  imports: [MealBuilder, OutMealBuilder],
   templateUrl: './meal-detail.html',
   styleUrl: './meal-detail.scss',
 })
@@ -71,6 +72,7 @@ export class MealDetail {
     { id: 'piano', label: 'Come il piano' },
   ];
   protected readonly builderOpen = signal(false);
+  protected readonly outOpen = signal(false);
 
   /** Valori del pasto attuale (con le grammature del giorno). */
   protected readonly macros = computed(() => portionsMacros(this.foodOf, this.meal().portions));
@@ -139,6 +141,7 @@ export class MealDetail {
 
   protected created(id: string): void {
     this.builderOpen.set(false);
+    this.outOpen.set(false);
     this.pick.emit(id);
   }
 

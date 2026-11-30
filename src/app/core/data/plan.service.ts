@@ -2,6 +2,7 @@ import { Injectable, computed, inject, signal } from '@angular/core';
 import { Catalog, EXAMPLE_PLAN, validatePlan } from '../domain/catalog';
 import type { Food, MealOption, PlanDocument } from '../models/plan';
 import { FOOD_DB } from '../domain/nutrition';
+import { OUT_FOODS } from '../domain/eating-out';
 import { KvService } from './kv.service';
 
 const KEY = 'plan';
@@ -18,7 +19,7 @@ export function withMine(doc: PlanDocument, mine: MyFoods): PlanDocument {
   if (!mine.foods.length && !mine.meals.length) return doc;
   const foods = new Map(doc.foods.map((f) => [f.id, f]));
   for (const f of mine.foods) if (!foods.has(f.id)) foods.set(f.id, f);
-  const db = new Map(FOOD_DB.map((f) => [f.id, f]));
+  const db = new Map([...FOOD_DB, ...OUT_FOODS].map((f) => [f.id, f]));
   const slots = new Set(doc.slots.map((s) => s.id));
   const meals = mine.meals.filter((m) => m.slots.some((s) => slots.has(s)));
   for (const m of meals)

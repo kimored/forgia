@@ -56,6 +56,8 @@ export interface Nutrition {
   p: number;
   c: number;
   f: number;
+  /** Zuccheri (g), se noti. */
+  sugar?: number;
 }
 
 export interface Food {

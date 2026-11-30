@@ -396,12 +396,18 @@ export function portionMacros(food: Food | undefined, qty: number): Macros {
   const n = nutritionOf(food);
   if (!n || !food || qty <= 0) return ZERO;
   const k = food.unit === 'pz' ? qty : qty / 100;
-  return { kcal: n.kcal * k, p: n.p * k, c: n.c * k, f: n.f * k };
+  return { kcal: n.kcal * k, p: n.p * k, c: n.c * k, f: n.f * k, sugar: (n.sugar ?? 0) * k };
 }
 
 export function sumMacros(list: Macros[]): Macros {
   return list.reduce(
-    (a, b) => ({ kcal: a.kcal + b.kcal, p: a.p + b.p, c: a.c + b.c, f: a.f + b.f }),
+    (a, b) => ({
+      kcal: a.kcal + b.kcal,
+      p: a.p + b.p,
+      c: a.c + b.c,
+      f: a.f + b.f,
+      sugar: (a.sugar ?? 0) + (b.sugar ?? 0),
+    }),
     ZERO,
   );
 }
@@ -440,7 +446,8 @@ export function macroDistance(
 export const round = (n: number) => Math.round(n);
 
 export function macrosLine(m: Macros): string {
-  return `${round(m.kcal)} kcal · P ${round(m.p)} · C ${round(m.c)} · G ${round(m.f)}`;
+  const sugar = m.sugar && m.sugar >= 1 ? ` (zuccheri ${round(m.sugar)})` : '';
+  return `${round(m.kcal)} kcal · P ${round(m.p)} · C ${round(m.c)}${sugar} · G ${round(m.f)}`;
 }
 
 /** "+5 g prot." / "−12 g carb." rispetto a un riferimento (vuoto se differenza trascurabile). */

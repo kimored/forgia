@@ -36,7 +36,7 @@ export interface PortionView {
 export function portionView(catalog: Catalog, p: Portion): PortionView {
   const food = catalog.foods.get(p.food);
   const unit = food?.unit ?? 'g';
-  const grams = unit === 'pz' ? `${p.qty}` : `${p.qty} ${unit}`;
+  const grams = unit === 'pz' ? fraction(p.qty) : `${p.qty} ${unit}`;
   const note = [p.measure && p.qty ? grams : null, p.note].filter(Boolean).join(' · ') || undefined;
   return {
     qty: p.measure ?? (p.qty ? grams : 'q.b.'),
@@ -54,4 +54,21 @@ export function portionsLine(catalog: Catalog, portions: Portion[]): string {
       return `${v.qty} ${v.name.toLowerCase()}`;
     })
     .join(' · ');
+}
+
+/** 0,5 → "½", 1,5 → "1½", 2 → "2". */
+function fraction(n: number): string {
+  const whole = Math.floor(n);
+  const rest = Math.round((n - whole) * 100) / 100;
+  const frac =
+    rest === 0.5
+      ? '½'
+      : rest === 0.25
+        ? '¼'
+        : rest === 0.75
+          ? '¾'
+          : rest
+            ? String(rest).replace('0.', ',')
+            : '';
+  return `${whole || !frac ? whole : ''}${frac}`;
 }
