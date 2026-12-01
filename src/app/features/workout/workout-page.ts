@@ -29,6 +29,9 @@ interface WakeLockSentinelLike {
   release(): Promise<void>;
 }
 
+/** Esercizio della seduta; autoFrom = sostituito perché manca l'attrezzo. */
+type SessionExercise = PlannedExercise & { autoFrom?: ExerciseInfo };
+
 @Component({
   selector: 'app-workout-page',
   imports: [
@@ -83,10 +86,13 @@ export class WorkoutPage {
       slotIndex: this.slotIndex() ?? s?.slotIndex,
     });
   });
-  protected readonly exercises = computed<PlannedExercise[]>(() => {
+  /** Esercizi della seduta: sostituzioni scelte, e quelli senza attrezzo cambiati in automatico. */
+  protected readonly exercises = computed<SessionExercise[]>(() => {
+    this.store.library.loaded();
     const plan = this.plan();
     const swaps = this.swaps();
-    return (plan?.exercises ?? []).map((e, i) => {
+    const off = this.store.unavailable();
+    const list: SessionExercise[] = (plan?.exercises ?? []).map((e, i) => {
       const alt = swaps.get(i);
       if (!alt) return e;
       // Variante: l'originale diventa a sua volta un'alternativa.
@@ -96,7 +102,29 @@ export class WorkoutPage {
         alternatives: [e.info, ...e.alternatives.filter((a) => a.id !== alt)],
       };
     });
+    const used = new Set(list.map((e) => e.info.id));
+    return list.map((e, i) => {
+      if (!off.has(e.info.id) || swaps.has(i)) return e;
+      const pick = this.options(e, used)[0];
+      if (!pick) return e;
+      used.add(pick.id);
+      return { ...e, info: pick, alternatives: [e.info, ...e.alternatives.filter((a) => a.id !== pick.id)], autoFrom: e.info };
+    });
   });
+
+  /** Alternative possibili per un esercizio: quelle del programma, poi le simili del catalogo. */
+  private options(e: PlannedExercise, exclude: Set<string>): ExerciseInfo[] {
+    const off = this.store.unavailable();
+    const out = new Map<string, ExerciseInfo>();
+    const ok = (x: ExerciseInfo) => !exclude.has(x.id) && !off.has(x.id) && x.id !== e.info.id;
+    for (const a of e.alternatives) if (ok(a)) out.set(a.id, a);
+    for (const v of this.store.library.variants(e.info).same) {
+      if (out.size >= 6) break;
+      if (ok(v)) out.set(v.id, v);
+    }
+    return [...out.values()];
+  }
+
   /** Tutte le schede del programma, per fase (si può fare una scheda di un'altra fase). */
   protected readonly templateGroups = computed(() =>
     this.programs
@@ -297,19 +325,27 @@ export class WorkoutPage {
    * (stesso movimento), senza quelli già nella seduta.
    */
   protected readonly suggestions = computed(() => {
-    this.store.library.loaded();
     const list = this.exercises();
     const inSession = new Set(list.map((e) => e.info.id));
-    return list.map((e) => {
-      const out = new Map<string, ExerciseInfo>();
-      for (const a of e.alternatives) if (!inSession.has(a.id)) out.set(a.id, a);
-      for (const v of this.store.library.variants(e.info).same) {
-        if (out.size >= 4) break;
-        if (!inSession.has(v.id)) out.set(v.id, v);
-      }
-      return [...out.values()].slice(0, 4);
-    });
+    return list.map((e) => this.options(e, inSession).slice(0, 4));
   });
+
+  /** "Non c'è nella mia palestra": non verrà più proposto e si sostituisce da solo. */
+  protected async markUnavailable(id: string): Promise<void> {
+    const name = this.store.library.lookup(id).name;
+    if (!confirm(`${name} non si può fare nella tua palestra? Non verrà più proposto e, dove è in scheda, verrà sostituito.`)) return;
+    await this.store.setUnavailable(id, true);
+  }
+
+  // ---------- Fase del programma ----------
+
+  protected readonly phases = computed(() => this.programs.program().phases);
+  /** Registra il passaggio a un'altra fase dal lunedì di questa settimana. */
+  protected async changePhase(phaseId: string): Promise<void> {
+    if (!phaseId) return;
+    await this.store.startPhase(phaseId, this.date());
+    void this.days.setWorkoutPlan(this.date(), {});
+  }
 
   /** Sposta l'allenamento di oggi (con lo shaker) a un altro giorno. */
   protected async moveTo(target: IsoDate): Promise<void> {

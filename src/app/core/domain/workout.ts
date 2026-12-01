@@ -11,7 +11,7 @@ import type {
   WorkoutTemplate,
 } from '../models/workout';
 import { cyclePosition } from './cycle';
-import { addDays, mondayOf, weekDates, weekdayOf, type IsoDate } from './dates';
+import { addDays, daysBetween, mondayOf, weekDates, weekdayOf, type IsoDate } from './dates';
 
 export const EXERCISES = exercisesJson as ExerciseInfo[];
 export const PROGRAM = programJson as WorkoutProgram;
@@ -106,6 +106,8 @@ export function plannedSession(
     /** Giorni di palestra con gli spostamenti (default: i giorni della settimana del profilo). */
     gymOn?: GymOn;
     phaseOverride?: string;
+    /** Cambi di fase registrati dall'utente (la fase vale dal lunedì di quella data). */
+    phaseStarts?: readonly { phaseId: string; date: IsoDate }[];
     force?: boolean;
     templateId?: string;
     /** Seduta n° della settimana scelta a mano (0 = prima). */
@@ -118,8 +120,17 @@ export function plannedSession(
   const gym = gymOn(date);
   if (!gym && !input.force && !input.templateId) return null;
   const { programWeek } = cyclePosition(date, input.startDate);
-  const phase = phaseFor(program, programWeek, input.phaseOverride);
-  const phaseWeek = Math.max(1, programWeek - phase.fromWeek + 1);
+  const started = [...(input.phaseStarts ?? [])]
+    .filter((x) => x.date <= date && program.phases.some((p) => p.id === x.phaseId))
+    .sort((a, b) => a.date.localeCompare(b.date))
+    .at(-1);
+  const phase = input.phaseOverride || !started
+    ? phaseFor(program, programWeek, input.phaseOverride)
+    : program.phases.find((p) => p.id === started.phaseId)!;
+  const phaseWeek =
+    started && !input.phaseOverride
+      ? Math.floor(daysBetween(mondayOf(started.date), mondayOf(date)) / 7) + 1
+      : Math.max(1, programWeek - phase.fromWeek + 1);
   const idx = input.slotIndex ?? (gym ? sessionIndex(date, gymOn) : 0);
   const templateId = input.templateId ?? phase.rotation[idx % phase.rotation.length];
   // Una scheda di un'altra fase (scelta a mano) si cerca in tutto il programma.

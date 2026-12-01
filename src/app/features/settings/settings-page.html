@@ -79,6 +79,28 @@
       @for (ph of phases(); track ph.id) { <option [value]="ph.id">{{ ph.name }}</option> }
     </select>
   </label>
+  @if (phaseStarts().length) {
+    <div class="sub-list">
+      <strong>Cambi di fase</strong>
+      @for (x of phaseStarts(); track x.date) {
+        <div class="sub-row">
+          <span>{{ x.name }} <span class="muted">dal {{ x.date | date: 'd MMM y' }}</span></span>
+          <button type="button" class="btn ghost" (click)="removePhaseStart(x.date)">Togli</button>
+        </div>
+      }
+    </div>
+  }
+  <div class="sub-list">
+    <strong>Non disponibili nella mia palestra</strong>
+    @for (u of unavailable(); track u.id) {
+      <div class="sub-row">
+        <span>{{ u.name }}</span>
+        <button type="button" class="btn ghost" (click)="restoreExercise(u.id)">Rimetti</button>
+      </div>
+    } @empty {
+      <span class="muted small">Nessuno. In una seduta: Altro… → 🚫 Non c'è nella mia palestra.</span>
+    }
+  </div>
   <label class="toggle-row">
     <span>
       <strong>Suono e vibrazione a fine recupero</strong>

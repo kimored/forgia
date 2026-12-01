@@ -10,6 +10,10 @@ export interface AppSettings {
   otherLabel: string;
   /** Fase di allenamento scelta a mano (vuoto = in base alla data di inizio). */
   workoutPhase?: string;
+  /** Cambi di fase registrati: da quella data (lunedì) vale quella fase. */
+  phaseStarts?: { phaseId: string; date: string }[];
+  /** Esercizi che nella palestra dell'utente non si possono fare (manca l'attrezzo). */
+  unavailableExercises?: string[];
   /** Suono e vibrazione a fine recupero. */
   restAlert: boolean;
   /** Notifiche locali (pasti, promemoria, fine recupero) mentre l'app è aperta. */
