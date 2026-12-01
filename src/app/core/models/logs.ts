@@ -22,6 +22,15 @@ export interface DayOptions {
   gym?: boolean;
   /** Giorni invertiti: per i pasti si usa il giorno del piano di quest'altra data. */
   planFrom?: string;
+  /** Allenamento pianificato per questa data: scheda, seduta n° e esercizi sostituiti. */
+  workout?: WorkoutPlanChoice;
+}
+
+export interface WorkoutPlanChoice {
+  templateId?: string;
+  slotIndex?: number;
+  /** Indice dell'esercizio nella scheda → id dell'esercizio da fare al suo posto. */
+  swaps?: Record<string, string>;
 }
 
 export interface HabitLog {

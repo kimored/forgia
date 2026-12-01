@@ -7,7 +7,14 @@
 <header class="head">
   <div>
     <h1>Allenamento</h1>
-    <p class="muted date">{{ jsDate() | date: 'EEEE d MMMM' }}</p>
+    <div class="day-nav">
+      <button type="button" class="icon-btn sm" aria-label="Giorno precedente" (click)="goDay(-1)">‹</button>
+      <p class="muted date">{{ jsDate() | date: 'EEEE d MMMM' }}</p>
+      <button type="button" class="icon-btn sm" aria-label="Giorno successivo" (click)="goDay(1)">›</button>
+    </div>
+    @if (!isToday()) {
+      <button type="button" class="link" (click)="goToday()">Torna a oggi</button>
+    }
   </div>
   <div
     class="streak"
@@ -106,7 +113,18 @@
     }
     <p class="muted small">{{ p.exercises.length }} esercizi · {{ p.phase.duration }}</p>
 
-    @if (!s) {
+    @if (!s && hasChoice()) {
+      <p class="planned small">
+        📅 Seduta personalizzata per questo giorno ·
+        <button type="button" class="link" (click)="resetChoice()">torna alla scheda prevista</button>
+      </p>
+    }
+    @if (!s && isFuture()) {
+      <p class="planned small">
+        Stai pianificando: cambia scheda o esercizi (💡 Varia con, oppure Altro… → Tecnica e varianti). Le scelte restano
+        salvate e le ritrovi quel giorno.
+      </p>
+    } @else if (!s) {
       <button type="button" class="btn primary start" (click)="startSession()">
         ▶ Inizia la seduta
       </button>
@@ -150,6 +168,11 @@
         (history)="openHistory($event)"
         (swap)="swap(i, $event)"
         (detail)="openDetail($event, i)"
+        [compact]="isFuture()"
+        [suggestions]="suggestions()[i] ?? []"
+        [swapped]="swaps().has(i)"
+        (keep)="swapAlways(i, $event)"
+        (restore)="swap(i, plan()!.exercises[i].info.id)"
       />
     }
   </div>
@@ -195,7 +218,9 @@
   @if (detailOpen() && detailInfo(); as di) {
     <app-exercise-detail
       [info]="di"
-      variantLabel="Usa oggi"
+      [variantLabel]="isToday() ? 'Usa oggi' : 'Usa in questa seduta'"
+      alwaysLabel="Sempre"
+      (chooseAlways)="useVariantAlways($event)"
       (choose)="useVariant($event)"
       (navigate)="detailInfo.set($event)"
     />

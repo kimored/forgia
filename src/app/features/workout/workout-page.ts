@@ -5,11 +5,12 @@ import {
   computed,
   effect,
   inject,
+  input,
   signal,
 } from '@angular/core';
 import { WorkoutTabs } from './workout-tabs';
 import { DatePipe } from '@angular/common';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { SettingsService } from '../../core/data/settings.service';
 import { WorkoutStore } from '../../core/data/workout.store';
 import { addDays, parseIsoDate, today, weekDates, type IsoDate } from '../../core/domain/dates';
@@ -50,16 +51,28 @@ export class WorkoutPage {
   private readonly settings = inject(SettingsService);
   protected readonly programs = inject(ProgramService);
 
-  protected readonly date = signal(today());
+  /** Query param ?d=YYYY-MM-DD: apre (e pianifica) un altro giorno. */
+  readonly d = input<string>();
+  private readonly router = inject(Router);
+  protected readonly date = computed(() => {
+    const d = this.d();
+    return d && /^\d{4}-\d{2}-\d{2}$/.test(d) ? d : today();
+  });
+  protected readonly isToday = computed(() => this.date() === today());
+  protected readonly isFuture = computed(() => this.date() > today());
   protected readonly jsDate = computed(() => parseIsoDate(this.date()));
   /** Allenarsi in un giorno di riposo, o con un'altra scheda. */
   protected readonly force = signal(false);
-  protected readonly templateId = signal<string | undefined>(undefined);
-  /** Seduta n° della settimana scelta a mano (0 = prima). */
-  protected readonly slotIndex = signal<number | undefined>(undefined);
   private readonly days = inject(DayStore);
+  /** Scelte salvate per questa data (si possono preparare in anticipo). */
+  private readonly choice = computed(() => this.days.workoutPlan(this.date()));
+  protected readonly templateId = computed(() => this.choice().templateId);
+  /** Seduta n° della settimana scelta a mano (0 = prima). */
+  protected readonly slotIndex = computed(() => this.choice().slotIndex);
   /** Varianti scelte (indice esercizio → id esercizio alternativo). */
-  protected readonly swaps = signal(new Map<number, string>());
+  protected readonly swaps = computed(
+    () => new Map(Object.entries(this.choice().swaps ?? {}).map(([k, v]) => [Number(k), v])),
+  );
 
   protected readonly session = computed(() => this.store.sessionOn(this.date()));
   protected readonly plan = computed(() => {
@@ -152,6 +165,8 @@ export class WorkoutPage {
   private wakeLock: WakeLockSentinelLike | null = null;
 
   constructor() {
+    // Il catalogo completo serve per i suggerimenti "Varia con".
+    void this.store.library.load().catch(() => undefined);
     const t = setInterval(() => this.now.set(Date.now()), 1000);
     const destroy = inject(DestroyRef);
     destroy.onDestroy(() => {
@@ -256,10 +271,45 @@ export class WorkoutPage {
   }
 
   protected chooseSlot(value: string): void {
-    this.slotIndex.set(value === '' ? undefined : Number(value));
-    this.templateId.set(undefined);
-    this.swaps.set(new Map());
+    void this.days.setWorkoutPlan(this.date(), { slotIndex: value === '' ? undefined : Number(value) });
   }
+
+  /** Giorno precedente/successivo (per rivedere o pianificare). */
+  protected goDay(delta: number): void {
+    const d = addDays(this.date(), delta);
+    void this.router.navigate(['/allenamento'], { queryParams: { d: d === today() ? null : d }, replaceUrl: true });
+    this.force.set(false);
+  }
+
+  protected goToday(): void {
+    void this.router.navigate(['/allenamento'], { replaceUrl: true });
+    this.force.set(false);
+  }
+
+  /** Torna alla scheda prevista per il giorno (senza scelte né sostituzioni). */
+  protected resetChoice(): void {
+    void this.days.setWorkoutPlan(this.date(), {});
+  }
+  protected readonly hasChoice = computed(() => Object.keys(this.choice()).length > 0);
+
+  /**
+   * Suggerimenti per variare: le alternative del programma, poi esercizi simili del catalogo
+   * (stesso movimento), senza quelli già nella seduta.
+   */
+  protected readonly suggestions = computed(() => {
+    this.store.library.loaded();
+    const list = this.exercises();
+    const inSession = new Set(list.map((e) => e.info.id));
+    return list.map((e) => {
+      const out = new Map<string, ExerciseInfo>();
+      for (const a of e.alternatives) if (!inSession.has(a.id)) out.set(a.id, a);
+      for (const v of this.store.library.variants(e.info).same) {
+        if (out.size >= 4) break;
+        if (!inSession.has(v.id)) out.set(v.id, v);
+      }
+      return [...out.values()].slice(0, 4);
+    });
+  });
 
   /** Sposta l'allenamento di oggi (con lo shaker) a un altro giorno. */
   protected async moveTo(target: IsoDate): Promise<void> {
@@ -275,16 +325,29 @@ export class WorkoutPage {
   }
 
   protected chooseTemplate(id: string): void {
-    this.templateId.set(id || undefined);
-    this.swaps.set(new Map());
+    void this.days.setWorkoutPlan(this.date(), { slotIndex: this.slotIndex(), templateId: id || undefined });
   }
 
+  /** Sostituzione solo per questa data (resta salvata, anche se pianificata in anticipo). */
   protected swap(index: number, exerciseId: string): void {
-    const next = new Map(this.swaps());
+    const next: Record<string, string> = { ...(this.choice().swaps ?? {}) };
     const original = this.plan()?.exercises[index]?.info.id;
-    if (exerciseId === original) next.delete(index);
-    else next.set(index, exerciseId);
-    this.swaps.set(next);
+    if (exerciseId === original) delete next[index];
+    else next[index] = exerciseId;
+    void this.days.setWorkoutPlan(this.date(), { ...this.choice(), swaps: next });
+  }
+
+  /** Sostituzione per sempre: cambia la scheda nel programma (il vecchio resta tra le alternative). */
+  protected async swapAlways(index: number, exerciseId: string): Promise<void> {
+    const plan = this.plan();
+    if (!plan) return;
+    const name = this.store.library.lookup(exerciseId).name;
+    if (!confirm(`Usare ${name} in tutte le prossime sedute di "${plan.template.name}"? Il programma verrà modificato.`)) return;
+    await this.programs.replaceExercise(plan.template.id, index, exerciseId);
+    // La sostituzione di questa data non serve più: ora è nel programma.
+    const next: Record<string, string> = { ...(this.choice().swaps ?? {}) };
+    delete next[index];
+    await this.days.setWorkoutPlan(this.date(), { ...this.choice(), swaps: next });
   }
 
   // ---------- Dettaglio e varianti ----------
@@ -303,6 +366,12 @@ export class WorkoutPage {
     const i = this.detailIndex();
     if (i !== null) this.swap(i, id);
     this.detailOpen.set(false);
+  }
+
+  protected useVariantAlways(id: string): void {
+    const i = this.detailIndex();
+    this.detailOpen.set(false);
+    if (i !== null) void this.swapAlways(i, id);
   }
 
   // ---------- Storico ----------

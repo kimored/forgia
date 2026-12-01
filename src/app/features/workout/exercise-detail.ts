@@ -90,6 +90,9 @@ import type { ExerciseInfo } from '../../core/models/workout';
                     @if (variantLabel()) {
                       <button type="button" class="btn ghost use" (click)="choose.emit(v.id)">{{ variantLabel() }}</button>
                     }
+                    @if (alwaysLabel()) {
+                      <button type="button" class="btn ghost use" (click)="chooseAlways.emit(v.id)">{{ alwaysLabel() }}</button>
+                    }
                   </li>
                 }
               </ul>
@@ -115,6 +118,9 @@ export class ExerciseDetail {
   /** Testo del bottone accanto a ogni variante (es. "Usa oggi"). */
   readonly variantLabel = input('');
   readonly choose = output<string>();
+  /** Secondo bottone accanto a ogni variante (es. "Sempre"): vuoto = nessun bottone. */
+  readonly alwaysLabel = input('');
+  readonly chooseAlways = output<string>();
   readonly navigate = output<ExerciseInfo>();
 
   protected readonly mode = signal<'anim' | 'frames'>('anim');

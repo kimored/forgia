@@ -36,6 +36,25 @@ export class ProgramService {
     this.custom.set(true);
   }
 
+  /**
+   * Sostituisce per sempre un esercizio di una scheda (in tutte le fasi dove compare quella scheda):
+   * il vecchio diventa un'alternativa, così si può tornare indietro.
+   */
+  async replaceExercise(templateId: string, index: number, exerciseId: string): Promise<void> {
+    const program: WorkoutProgram = structuredClone(this.doc());
+    for (const phase of program.phases) {
+      for (const t of phase.templates) {
+        if (t.id !== templateId) continue;
+        const pe = t.exercises[index];
+        if (!pe || pe.exercise === exerciseId) continue;
+        const alts = new Set([pe.exercise, ...(pe.alternatives ?? [])]);
+        alts.delete(exerciseId);
+        t.exercises[index] = { ...pe, exercise: exerciseId, alternatives: [...alts] };
+      }
+    }
+    await this.save(program);
+  }
+
   async useExample(): Promise<void> {
     await this.kv.set(KEY, null);
     this.doc.set(PROGRAM);

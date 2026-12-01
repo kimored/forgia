@@ -1,6 +1,6 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { liveQuery } from 'dexie';
-import type { DayOptions, HabitLog, MealLog, MealStatus } from '../models/logs';
+import type { DayOptions, HabitLog, MealLog, MealStatus, WorkoutPlanChoice } from '../models/logs';
 import type { MealSlot } from '../models/plan';
 import { addDays, type IsoDate } from '../domain/dates';
 import { isGymOn, resolveDay, type ResolvedDay } from '../domain/day-plan';
@@ -197,6 +197,25 @@ export class DayStore {
     const current = (await db.dayOptions.get(date)) ?? { date };
     const toggles = { ...current.toggles, [id]: !current.toggles?.[id] };
     await db.dayOptions.put({ ...current, toggles });
+  }
+
+  // ---------- Allenamento pianificato ----------
+
+  workoutPlan(date: IsoDate): WorkoutPlanChoice {
+    return this.optionsByDate().get(date)?.workout ?? {};
+  }
+
+  /** Salva le scelte dell'allenamento di una data (scheda, seduta n°, sostituzioni). */
+  async setWorkoutPlan(date: IsoDate, choice: WorkoutPlanChoice): Promise<void> {
+    await db.transaction('rw', db.dayOptions, async () => {
+      const current = (await db.dayOptions.get(date)) ?? { date };
+      const w: WorkoutPlanChoice = { ...choice };
+      if (w.swaps && !Object.keys(w.swaps).length) delete w.swaps;
+      for (const k of ['templateId', 'slotIndex'] as const) if (w[k] === undefined) delete w[k];
+      const next: DayOptions = { ...current, workout: w };
+      if (!Object.keys(w).length) delete next.workout;
+      await db.dayOptions.put(next);
+    });
   }
 
   // ---------- Spostamenti ----------

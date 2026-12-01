@@ -39,6 +39,14 @@ export class ExerciseCard {
   readonly session = input<WorkoutSession | undefined>();
   readonly index = input(0);
   readonly compact = input(false);
+  /** Esercizi simili per variare (tocco = sostituisci in questa seduta). */
+  readonly suggestions = input<ExerciseInfo[]>([]);
+  /** L'esercizio è una sostituzione rispetto al programma. */
+  readonly swapped = input(false);
+  /** Rendi definitiva la sostituzione nel programma. */
+  readonly keep = output<string>();
+  /** Torna all'esercizio del programma. */
+  readonly restore = output<void>();
   readonly done = output<SetDone>();
   readonly edit = output<SetDone>();
   readonly undo = output<SetRef>();

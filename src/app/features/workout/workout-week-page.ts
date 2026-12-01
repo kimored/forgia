@@ -5,6 +5,8 @@ import { addDays, mondayOf, parseIsoDate, today, type IsoDate } from '../../core
 import { historyOf } from '../../core/domain/workout';
 import type { SetLog, WorkoutSession } from '../../core/models/workout';
 import { WorkoutTabs } from './workout-tabs';
+import { RouterLink } from '@angular/router';
+import { DayStore } from '../../core/data/day.store';
 
 interface ExRow {
   id: string;
@@ -27,6 +29,8 @@ interface DayView {
   volume: number;
   setCount: number;
   exercises: ExRow[];
+  /** Scelte salvate in anticipo per questa data. */
+  custom: boolean;
 }
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -36,7 +40,7 @@ const setLabel = (s: { kg: number; reps: number }) => (s.kg ? `${fmt(s.kg)}×${s
 /** Settimana di allenamento: sedute fatte con carichi, ripetizioni e note, e confronto con la volta prima. */
 @Component({
   selector: 'app-workout-week-page',
-  imports: [DatePipe, DecimalPipe, WorkoutTabs],
+  imports: [DatePipe, DecimalPipe, WorkoutTabs, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-workout-tabs />
@@ -108,7 +112,12 @@ const setLabel = (s: { kg: number; reps: number }) => (s.kg ? `${fmt(s.kg)}×${s
               }
             </ul>
           } @else if (d.gym && d.plannedName) {
-            <p class="meta muted small">{{ d.plannedName }}</p>
+            <p class="meta muted small">{{ d.plannedName }}@if (d.custom) { · personalizzata }</p>
+          }
+          @if (d.session || d.gym || d.future) {
+            <a class="open" [routerLink]="['/allenamento']" [queryParams]="{ d: d.isToday ? null : d.date }">
+              {{ d.session ? 'Apri la seduta' : d.future ? (d.gym ? 'Pianifica gli esercizi' : 'Programma un allenamento') : d.isToday ? 'Vai alla seduta' : 'Apri' }} ›
+            </a>
           }
         </li>
       }
@@ -145,10 +154,12 @@ const setLabel = (s: { kg: number; reps: number }) => (s.kg ? `${fmt(s.kg)}×${s
     .set { padding: 3px 8px; border-radius: 8px; background: var(--surface-2); font-weight: 700; font-size: 0.85rem; }
     .note, .prev { margin: 0; }
     .note { color: var(--primary); }
+    .open { justify-self: start; color: var(--primary); font-weight: 700; text-decoration: none; font-size: 0.88rem; min-height: 32px; display: inline-flex; align-items: center; }
   `,
 })
 export class WorkoutWeekPage {
   private readonly store = inject(WorkoutStore);
+  private readonly dayStore = inject(DayStore);
   protected readonly thisMonday = mondayOf(today());
   protected readonly monday = signal<IsoDate>(this.thisMonday);
   protected readonly fmtSet = setLabel;
@@ -181,7 +192,12 @@ export class WorkoutWeekPage {
     const session = this.store.sessionOn(date) ?? null;
     const logs = session?.id !== undefined ? this.store.setsOf(session.id) : [];
     const exercises = session ? this.exercises(session, logs) : [];
-    const plannedName = session ? this.templateName(session) : gym ? (this.store.plan(date)?.template.name ?? null) : null;
+    const choice = this.dayStore.workoutPlan(date);
+    const plannedName = session
+      ? this.templateName(session)
+      : gym || choice.templateId
+        ? (this.store.plan(date, { templateId: choice.templateId, slotIndex: choice.slotIndex })?.template.name ?? null)
+        : null;
     let duration: string | null = null;
     if (session?.endedAt) {
       const min = Math.round((Date.parse(session.endedAt) - Date.parse(session.startedAt)) / 60000);
@@ -200,6 +216,7 @@ export class WorkoutWeekPage {
       volume: logs.reduce((a, l) => a + l.kg * l.reps, 0),
       setCount: logs.length,
       exercises,
+      custom: Object.keys(this.dayStore.workoutPlan(date)).length > 0,
     };
   }
 
