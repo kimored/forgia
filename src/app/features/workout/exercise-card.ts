@@ -47,6 +47,10 @@ export class ExerciseCard {
   readonly keep = output<string>();
   /** Torna all'esercizio del programma. */
   readonly restore = output<void>();
+  /** Esercizio del programma sostituito in automatico perché manca l'attrezzo. */
+  readonly autoFrom = input<ExerciseInfo | null>(null);
+  /** "Non c'è nella mia palestra". */
+  readonly unavailable = output<string>();
   readonly done = output<SetDone>();
   readonly edit = output<SetDone>();
   readonly undo = output<SetRef>();

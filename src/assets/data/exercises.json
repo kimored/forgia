@@ -455,5 +455,85 @@
       "Sali sulle punte il più possibile e tieni un istante.",
       "Scendi fino a sentire l'allungamento."
     ]
+  },
+  {
+    "id": "crunch-inverso",
+    "name": "Crunch inverso",
+    "db": "Reverse_Crunch",
+    "primary": [
+      "Addominali"
+    ],
+    "secondary": [],
+    "compound": false,
+    "increment": 0,
+    "tips": [
+      "Sdraiato, mani lungo i fianchi o dietro la testa, ginocchia piegate a 90°.",
+      "Porta le ginocchia verso il petto staccando il bacino da terra.",
+      "Scendi piano senza appoggiare del tutto i piedi."
+    ],
+    "images": [
+      "exercise-lib/Reverse_Crunch/0.webp",
+      "exercise-lib/Reverse_Crunch/1.webp"
+    ]
+  },
+  {
+    "id": "crunch",
+    "name": "Crunch a terra",
+    "db": "Crunches",
+    "primary": [
+      "Addominali"
+    ],
+    "secondary": [],
+    "compound": false,
+    "increment": 0,
+    "tips": [
+      "Piedi a terra, mani dietro la testa senza tirare il collo.",
+      "Solleva solo le spalle arrotolando il busto.",
+      "Espira salendo, scendi lento."
+    ],
+    "images": [
+      "exercise-lib/Crunches/0.webp",
+      "exercise-lib/Crunches/1.webp"
+    ]
+  },
+  {
+    "id": "leg-raise-panca",
+    "name": "Sollevamento gambe su panca",
+    "db": "Flat_Bench_Lying_Leg_Raise",
+    "primary": [
+      "Addominali"
+    ],
+    "secondary": [],
+    "compound": false,
+    "increment": 0,
+    "tips": [
+      "Sdraiato sulla panca, mani dietro la testa a tenerti.",
+      "Sali con le gambe quasi tese fino alla verticale.",
+      "Scendi lento senza inarcare la schiena."
+    ],
+    "images": [
+      "exercise-lib/Flat_Bench_Lying_Leg_Raise/0.webp",
+      "exercise-lib/Flat_Bench_Lying_Leg_Raise/1.webp"
+    ]
+  },
+  {
+    "id": "plank",
+    "name": "Plank",
+    "db": "Plank",
+    "primary": [
+      "Addominali"
+    ],
+    "secondary": [],
+    "compound": false,
+    "increment": 0,
+    "tips": [
+      "Avambracci a terra, corpo in linea da testa a talloni.",
+      "Stringi glutei e addominali, non far cadere il bacino.",
+      "Nelle ripetizioni scrivi i secondi tenuti."
+    ],
+    "images": [
+      "exercise-lib/Plank/0.webp",
+      "exercise-lib/Plank/1.webp"
+    ]
   }
 ]

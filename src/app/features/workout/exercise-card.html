@@ -129,6 +129,9 @@
     </ol>
   }
 
+  @if (autoFrom(); as af) {
+    <p class="swapped small">⚙️ {{ af.name }} non c'è nella tua palestra: al suo posto {{ p.info.name }}.</p>
+  }
   @if (swapped()) {
     <p class="swapped small">
       🔁 Sostituito solo per questa seduta ·
@@ -161,6 +164,9 @@
         </button>
         <button type="button" (click)="menuOpen.set(false); detail.emit(p.info)">
           Tecnica e varianti
+        </button>
+        <button type="button" (click)="menuOpen.set(false); unavailable.emit(p.info.id)">
+          🚫 Non c'è nella mia palestra
         </button>
         @for (a of p.alternatives; track a.id) {
           <button type="button" (click)="menuOpen.set(false); swap.emit(a.id)">

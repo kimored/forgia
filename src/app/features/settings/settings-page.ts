@@ -8,6 +8,7 @@ import { SettingsService } from '../../core/data/settings.service';
 import { PlanImportError, PlanService } from '../../core/data/plan.service';
 import { Icon } from '../../shared/ui/icon';
 import { NotificationService } from '../../core/platform/notification.service';
+import { ExerciseLibraryService } from '../../core/data/exercise-library.service';
 import { ProgramService } from '../../core/data/program.service';
 
 @Component({
@@ -24,6 +25,29 @@ export class SettingsPage {
   protected readonly app = inject(SettingsService);
   private readonly programs = inject(ProgramService);
   protected readonly phases = computed(() => this.programs.program().phases);
+  private readonly library = inject(ExerciseLibraryService);
+  protected readonly unavailable = computed(() =>
+    (this.app.settings().unavailableExercises ?? []).map((id) => {
+      try {
+        return { id, name: this.library.lookup(id).name };
+      } catch {
+        return { id, name: id };
+      }
+    }),
+  );
+  protected readonly phaseStarts = computed(() =>
+    [...(this.app.settings().phaseStarts ?? [])]
+      .sort((a, b) => a.date.localeCompare(b.date))
+      .map((x) => ({ ...x, name: this.phases().find((p) => p.id === x.phaseId)?.name ?? x.phaseId })),
+  );
+
+  protected restoreExercise(id: string): void {
+    void this.app.update({ unavailableExercises: (this.app.settings().unavailableExercises ?? []).filter((x) => x !== id) });
+  }
+
+  protected removePhaseStart(date: string): void {
+    void this.app.update({ phaseStarts: (this.app.settings().phaseStarts ?? []).filter((x) => x.date !== date) });
+  }
   protected readonly notifications = inject(NotificationService);
 
   protected async toggleNotifications(on: boolean): Promise<void> {

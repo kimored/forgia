@@ -230,3 +230,18 @@ describe('seduta n° della settimana con spostamenti', () => {
     expect(sessionIndex('2026-11-27', (d) => gym.has(d))).toBe(2);
   });
 });
+
+describe('cambio di fase registrato', () => {
+  const base = { startDate: '2026-11-16', gymDays: [0, 2, 4] as const };
+  it('dal lunedì indicato vale la nuova fase, con le sue settimane', () => {
+    const starts = [{ phaseId: 'abc', date: '2026-11-30' }];
+    const before = plannedSession('2026-11-27', { ...base, gymDays: [...base.gymDays], phaseStarts: starts });
+    const mon = plannedSession('2026-11-30', { ...base, gymDays: [...base.gymDays], phaseStarts: starts });
+    const wed = plannedSession('2026-12-02', { ...base, gymDays: [...base.gymDays], phaseStarts: starts });
+    expect(before?.phase.id).toBe('riattivazione');
+    expect(mon?.phase.id).toBe('abc');
+    expect(mon?.phaseWeek).toBe(1);
+    expect(mon?.template.id).toBe('A');
+    expect(wed?.template.id).toBe('B');
+  });
+});

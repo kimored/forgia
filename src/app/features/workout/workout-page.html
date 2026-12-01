@@ -61,6 +61,17 @@
     <div class="ph-row">
       @if (p.phase.id !== 'mio') {
         <span class="muted small">{{ p.phase.name }} · settimana {{ p.phaseWeek }}</span>
+        @if (phases().length > 1 && !s) {
+          <label class="phase-pick">
+            <span class="sr-only">Passa a un'altra fase</span>
+            <select (change)="changePhase($any($event.target).value); $any($event.target).value = ''">
+              <option value="">Cambia fase…</option>
+              @for (ph of phases(); track ph.id) {
+                @if (ph.id !== p.phase.id) { <option [value]="ph.id">Passo a {{ ph.name }} da questa settimana</option> }
+              }
+            </select>
+          </label>
+        }
       }
       @if (p.deload) {
         <span class="badge warn">Scarico: metà serie</span>
@@ -173,6 +184,8 @@
         [swapped]="swaps().has(i)"
         (keep)="swapAlways(i, $event)"
         (restore)="swap(i, plan()!.exercises[i].info.id)"
+        [autoFrom]="e.autoFrom ?? null"
+        (unavailable)="markUnavailable($event)"
       />
     }
   </div>

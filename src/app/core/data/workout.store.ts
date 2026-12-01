@@ -1,7 +1,7 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { liveQuery } from 'dexie';
 import type { SetLog, WorkoutSession } from '../models/workout';
-import { today, type IsoDate } from '../domain/dates';
+import { mondayOf, today, type IsoDate } from '../domain/dates';
 import {
   historyOf,
   plannedSession,
@@ -47,11 +47,29 @@ export class WorkoutStore {
         gymDays: p.gymDays,
         gymOn: this.gymOn(),
         phaseOverride: this.settings.settings().workoutPhase || undefined,
+        phaseStarts: this.settings.settings().phaseStarts,
         ...opts,
       },
       this.programs.program(),
       this.library.lookup,
     );
+  }
+
+  /** L'esercizio non si può fare nella palestra dell'utente. */
+  readonly unavailable = computed(() => new Set(this.settings.settings().unavailableExercises ?? []));
+
+  async setUnavailable(id: string, off: boolean): Promise<void> {
+    const set = new Set(this.settings.settings().unavailableExercises ?? []);
+    if (off) set.add(id);
+    else set.delete(id);
+    await this.settings.update({ unavailableExercises: [...set] });
+  }
+
+  /** Da questa data (il suo lunedì) si passa a un'altra fase del programma. */
+  async startPhase(phaseId: string, date: IsoDate): Promise<void> {
+    const monday = mondayOf(date);
+    const list = (this.settings.settings().phaseStarts ?? []).filter((x) => x.date !== monday);
+    await this.settings.update({ phaseStarts: [...list, { phaseId, date: monday }], workoutPhase: undefined });
   }
 
   sessionOn(date: IsoDate): WorkoutSession | undefined {

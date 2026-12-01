@@ -190,12 +190,18 @@
               ]
             },
             {
-              "exercise": "crunch-cavi",
+              "exercise": "crunch-inverso",
               "sets": 3,
               "reps": "12-15",
               "rest": [
                 60,
                 90
+              ],
+              "alternatives": [
+                "crunch",
+                "leg-raise-panca",
+                "plank",
+                "crunch-cavi"
               ]
             }
           ]

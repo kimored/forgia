@@ -309,3 +309,14 @@ p {
   background: var(--surface-2);
   font-size: 0.85rem;
 }
+
+.phase-pick select {
+  min-height: 30px;
+  padding: 0 8px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--primary);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
