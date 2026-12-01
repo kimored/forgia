@@ -23,7 +23,8 @@ export type FoodTag =
   | 'latticini'
   | 'verdura'
   | 'frutta'
-  | 'cereali';
+  | 'cereali'
+  | 'pomodoro';
 
 export const FOOD_TAG_LABELS: Record<FoodTag, string> = {
   legume: 'Legumi',
@@ -38,6 +39,7 @@ export const FOOD_TAG_LABELS: Record<FoodTag, string> = {
   verdura: 'Verdura',
   frutta: 'Frutta',
   cereali: 'Pasta, riso, pane',
+  pomodoro: 'Sugo di pomodoro',
 };
 
 export type Unit = 'g' | 'ml' | 'pz';

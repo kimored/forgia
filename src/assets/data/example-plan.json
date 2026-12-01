@@ -603,6 +603,9 @@
       "aliases": [
         "passata",
         "pomodoro"
+      ],
+      "tags": [
+        "pomodoro"
       ]
     },
     {
@@ -3799,7 +3802,7 @@
           "meals": {
             "colazione": "col-cf",
             "spuntino1": "sp1-uova",
-            "pranzo": "pr-pasta-tonno",
+            "pranzo": "pr-pasta-uova-pancetta",
             "spuntino2": "sp2-budino",
             "cena": "ce-salsicce-friarielli",
             "post": "post-shake"
@@ -3816,7 +3819,7 @@
           "meals": {
             "colazione": "col-cb",
             "spuntino1": "sp1-uova",
-            "pranzo": "pr-pasta-uova-pancetta",
+            "pranzo": "pr-pasta-tonno",
             "spuntino2": "sp2-budino",
             "cena": "ce-salmone-insalata-carote",
             "post": "post-shake"
@@ -3873,6 +3876,10 @@
     {
       "type": "no-consecutive",
       "tag": "legume"
+    },
+    {
+      "type": "no-consecutive",
+      "tag": "pomodoro"
     },
     {
       "type": "max-per-week",
