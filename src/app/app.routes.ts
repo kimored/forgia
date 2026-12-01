@@ -35,6 +35,11 @@ export const routes: Routes = [
         loadComponent: () => import('./features/workout/workout-page').then((m) => m.WorkoutPage),
       },
       {
+        path: 'allenamento/settimana',
+        title: 'Settimana di allenamento · Forgia',
+        loadComponent: () => import('./features/workout/workout-week-page').then((m) => m.WorkoutWeekPage),
+      },
+      {
         path: 'allenamento/esercizi',
         title: 'Esercizi · Forgia',
         loadComponent: () => import('./features/workout/exercise-catalog-page').then((m) => m.ExerciseCatalogPage),
