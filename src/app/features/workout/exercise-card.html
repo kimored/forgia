@@ -129,6 +129,22 @@
     </ol>
   }
 
+  @if (swapped()) {
+    <p class="swapped small">
+      🔁 Sostituito solo per questa seduta ·
+      <button type="button" class="link" (click)="keep.emit(p.info.id)">tienilo sempre</button> ·
+      <button type="button" class="link" (click)="restore.emit()">torna all'originale</button>
+    </p>
+  }
+  @if (suggestions().length && !session()) {
+    <div class="sugg">
+      <span class="muted small">💡 Varia con</span>
+      @for (v of suggestions(); track v.id) {
+        <button type="button" class="chip" (click)="swap.emit(v.id)">{{ v.name }}</button>
+      }
+    </div>
+  }
+
   <div class="more">
     <button
       type="button"
