@@ -108,10 +108,19 @@
         <section class="card protein">
           <div class="pr-head">
             <strong>Proteine del giorno</strong>
-            <span class="num">{{ pr.total.p | number: '1.0-0' }} / {{ pr.target }} g</span>
+            <span class="num">{{ pr.eaten.p | number: '1.0-0' }} / {{ pr.target }} g</span>
           </div>
-          <span class="bar"><span [style.width.%]="pr.pct"></span></span>
-          <p class="muted small num">≈ {{ pr.line }}</p>
+          <span class="bar">
+            <span class="planned" [style.width.%]="pr.pctPlanned"></span>
+            <span class="eaten" [style.width.%]="pr.pct"></span>
+          </span>
+          <p class="muted small num">
+            Mangiato ({{ pr.doneCount }}/{{ pr.mealCount }} pasti spuntati): ≈ {{ pr.eatenLine }}
+          </p>
+          <p class="muted small num">
+            A fine giornata, con quelli ancora da fare: ≈ {{ pr.total.p | number: '1.0-0' }} g proteine ·
+            {{ pr.total.kcal | number: '1.0-0' }} kcal
+          </p>
           @if (pr.hasPost) {
             @if (pr.shakeNeeded) {
               <p class="small">
@@ -134,7 +143,7 @@
               a quanto prevedeva il piano per oggi.
             </p>
           }
-          @if (!pr.hasPost && pr.total.p >= pr.target) {
+          @if (!pr.hasPost && pr.eaten.p >= pr.target) {
             <p class="small">✓ Fabbisogno di proteine raggiunto.</p>
           }
           @if (pr.swap; as sw) {
