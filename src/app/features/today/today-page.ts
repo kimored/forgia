@@ -117,15 +117,26 @@ export class TodayPage {
     );
     // Lo shaker serve se senza di lui non si arriva al fabbisogno (piano o 1,8 g/kg).
     const shakeNeeded = a.hasPost && a.withoutPost < this.proteinTarget();
+    // Mangiato davvero: solo i pasti spuntati come fatti (si aggiorna a ogni spunta).
+    const eaten = sumMacros(
+      day.meals.filter((m) => !m.free && m.log?.status === 'done').map((m) => portionsMacros(foods, m.portions)),
+    );
+    const doneCount = day.meals.filter((m) => m.log?.status === 'done').length;
     return {
       ...a,
+      eaten,
+      eatenLine: macrosLine(eaten),
+      doneCount,
+      mealCount: day.meals.length,
       shakeNeeded,
       need: this.proteinTarget(),
       target,
       reference,
       free,
       line: macrosLine(a.total),
-      pct: Math.min(100, (a.total.p / Math.max(1, target)) * 100),
+      pct: Math.min(100, (eaten.p / Math.max(1, target)) * 100),
+      /** Parte prevista ma non ancora mangiata (barra più chiara). */
+      pctPlanned: Math.min(100, (a.total.p / Math.max(1, target)) * 100),
     };
   });
   protected async applyProteinSwap(slot: MealSlot, optionId: string): Promise<void> {
