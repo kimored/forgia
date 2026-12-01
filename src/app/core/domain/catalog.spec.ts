@@ -71,3 +71,16 @@ describe('validatePlan', () => {
     expect(new Catalog(doc).cycleLength).toBe(1);
   });
 });
+
+describe('sugo di pomodoro', () => {
+  it('mai in due giorni di fila nel calendario del piano (anche a cavallo delle settimane)', () => {
+    const weeks = EXAMPLE_PLAN.schedule.type === 'cycle' ? EXAMPLE_PLAN.schedule.weeks : [];
+    const days = weeks.flat();
+    const has = (i: number) =>
+      ['pranzo', 'cena'].some((s) => {
+        const id = days[(i + days.length) % days.length].meals[s];
+        return !!id && id !== FREE_MEAL && catalog.hasTag(catalog.meal(id), 'pomodoro');
+      });
+    for (let i = 0; i < days.length; i++) expect(has(i) && has(i - 1), `giorno ${i}`).toBe(false);
+  });
+});
