@@ -12,6 +12,7 @@ import type { Profile } from '../models/profile';
 import type { Catalog } from './catalog';
 import { cyclePosition } from './cycle';
 import { weekdayOf } from './dates';
+import { italianHoliday, type Holiday } from './holidays';
 import type { IsoDate } from './dates';
 
 export type DayProfile = Pick<Profile, 'startDate' | 'gymDays'> & { times: Record<string, string> };
@@ -36,6 +37,8 @@ export interface ResolvedDay {
   weekday: Weekday;
   programWeek: number;
   gym: boolean;
+  /** Festività italiana (giorno rosso o vigilia), se presente. */
+  holiday: Holiday | null;
   options: DayOptions;
   meals: ResolvedMeal[];
 }
@@ -46,6 +49,8 @@ export interface DayInput {
   options?: DayOptions;
   /** Log dei pasti di questa data. */
   logs?: readonly MealLog[];
+  /** Calendario italiano: nei giorni rossi pranzo e cena liberi, nelle vigilie la cena. */
+  holidays?: boolean;
 }
 
 type Rule<T extends PlanRule['type']> = Extract<PlanRule, { type: T }>;
@@ -90,7 +95,10 @@ export function resolveDay(catalog: Catalog, input: DayInput): ResolvedDay {
   const planDay = catalog.planDay(week, weekday);
   const { swaps, extras } = activeToggles(catalog, options, weekday, gym);
 
+  const holiday = italianHoliday(input.date);
+  const holidayFree = input.holidays && holiday ? new Set<string>(holiday.freeSlots) : null;
   const plannedId = (slot: MealSlot): string | null | undefined => {
+    if (holidayFree?.has(slot) && planDay.meals[slot] !== undefined) return null;
     for (const s of swaps) {
       if (s.free.includes(slot)) return null;
       if (s.diet[slot]) return s.diet[slot];
@@ -140,6 +148,7 @@ export function resolveDay(catalog: Catalog, input: DayInput): ResolvedDay {
     weekday,
     programWeek,
     gym,
+    holiday,
     options,
     meals: active.map((s) => bySlot.get(s.id)!),
   };

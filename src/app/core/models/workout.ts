@@ -23,6 +23,8 @@ export interface ExerciseInfo {
   originalName?: string;
   /** Tipo di movimento (tirata verticale, spinta orizzontale…). */
   movement?: string;
+  /** A corpo libero: nei kg si registra solo la zavorra aggiunta (0 = senza). */
+  bodyweight?: boolean;
 }
 
 /** Recupero in secondi [min, max]. */

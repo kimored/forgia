@@ -74,7 +74,8 @@
       "Presa prona poco più larga delle spalle.",
       "Parti dalle braccia distese: prima abbassa le scapole, poi tira.",
       "Porta il mento sopra la sbarra senza slanci; discesa controllata."
-    ]
+    ],
+    "bodyweight": true
   },
   {
     "id": "lat-machine",
@@ -401,7 +402,8 @@
       "Busto leggermente inclinato in avanti per il petto.",
       "Scendi finché le spalle sono all'altezza dei gomiti, non oltre.",
       "Se serve, usa la macchina assistita."
-    ]
+    ],
+    "bodyweight": true
   },
   {
     "id": "croci-cavi",
@@ -474,7 +476,8 @@
     "images": [
       "exercise-lib/Reverse_Crunch/0.webp",
       "exercise-lib/Reverse_Crunch/1.webp"
-    ]
+    ],
+    "bodyweight": true
   },
   {
     "id": "crunch",
@@ -494,7 +497,8 @@
     "images": [
       "exercise-lib/Crunches/0.webp",
       "exercise-lib/Crunches/1.webp"
-    ]
+    ],
+    "bodyweight": true
   },
   {
     "id": "leg-raise-panca",
@@ -514,7 +518,8 @@
     "images": [
       "exercise-lib/Flat_Bench_Lying_Leg_Raise/0.webp",
       "exercise-lib/Flat_Bench_Lying_Leg_Raise/1.webp"
-    ]
+    ],
+    "bodyweight": true
   },
   {
     "id": "plank",
@@ -534,6 +539,7 @@
     "images": [
       "exercise-lib/Plank/0.webp",
       "exercise-lib/Plank/1.webp"
-    ]
+    ],
+    "bodyweight": true
   }
 ]

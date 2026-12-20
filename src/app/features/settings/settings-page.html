@@ -68,6 +68,17 @@
 </section>
 
 <section class="card">
+  <h2>Calendario</h2>
+  <label class="toggle-row">
+    <span>
+      <strong>Feste italiane</strong>
+      <span class="muted">Nei giorni rossi pranzo e cena liberi, nelle vigilie (24 e 31 dicembre) la cena</span>
+    </span>
+    <input type="checkbox" role="switch" [checked]="app.settings().italianHolidays" (change)="app.update({ italianHolidays: $any($event.target).checked })" />
+  </label>
+</section>
+
+<section class="card">
   <h2>Allenamento</h2>
   <label class="toggle-row">
     <span>

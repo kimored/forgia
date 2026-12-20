@@ -95,7 +95,7 @@
             </button>
             <button type="button" class="day-btn" (click)="open(d.date)">
               <span class="dname">{{ d.short }}</span>
-              <span class="dnum num">{{ d.jsDate | date: 'd' }}</span>
+              <span class="dnum num" [class.red]="d.day.holiday?.red">{{ d.jsDate | date: 'd' }}</span>
               @if (d.day.gym) {
                 <span class="gym" aria-label="palestra">🏋️</span>
               }
@@ -163,7 +163,10 @@
           ⠿
         </button>
         <button type="button" class="day-head" (click)="open(d.date)">
-          <span class="dname">{{ d.jsDate | date: 'EEEE d' }}</span>
+          <span class="dname" [class.red]="d.day.holiday?.red">{{ d.jsDate | date: 'EEEE d' }}</span>
+            @if (d.day.holiday; as h) {
+              <span class="badge holiday">🎉 {{ h.name }}</span>
+            }
           @if (d.day.gym) {
             <span class="badge gym">🏋️ Palestra</span>
           }

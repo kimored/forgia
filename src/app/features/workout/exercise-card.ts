@@ -9,7 +9,7 @@ import {
   signal,
 } from '@angular/core';
 import { WorkoutStore } from '../../core/data/workout.store';
-import { exerciseImages, suggestion, type PlannedExercise } from '../../core/domain/workout';
+import { exerciseImages, isBodyweight, suggestion, type PlannedExercise } from '../../core/domain/workout';
 import type { ExerciseInfo, WorkoutSession } from '../../core/models/workout';
 
 export interface SetDone {
@@ -60,6 +60,7 @@ export class ExerciseCard {
 
   /** Le due immagini dell'esecuzione si alternano: un'animazione leggera senza video. */
   protected readonly frame = signal(0);
+  protected readonly bodyweight = computed(() => isBodyweight(this.planned().info));
   protected readonly images = computed(() => exerciseImages(this.planned().info));
   protected readonly menuOpen = signal(false);
 

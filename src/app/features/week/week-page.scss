@@ -353,3 +353,11 @@ th[data-date] {
     font-size: 0.75rem;
   }
 }
+
+.red {
+  color: #f87171;
+}
+.badge.holiday {
+  background: color-mix(in srgb, #ef4444 14%, transparent);
+  color: #f87171;
+}

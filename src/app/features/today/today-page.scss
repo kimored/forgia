@@ -351,3 +351,8 @@
 .gym-card.skipped {
   opacity: 0.65;
 }
+
+.badge.holiday {
+  background: color-mix(in srgb, #ef4444 14%, transparent);
+  color: #f87171;
+}

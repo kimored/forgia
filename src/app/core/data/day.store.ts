@@ -56,6 +56,7 @@ export class DayStore {
     const profile = this.dayProfile();
     const logs = this.logsByDate();
     const options = this.optionsByDate();
+    const holidays = this.settings.settings().italianHolidays;
     const cache = new Map<IsoDate, ResolvedDay>();
     return (date) => {
       let day = cache.get(date);
@@ -65,6 +66,7 @@ export class DayStore {
           profile,
           logs: logs.get(date),
           options: options.get(date),
+          holidays,
         });
         cache.set(date, day);
       }
@@ -87,7 +89,7 @@ export class DayStore {
   plannedDay(date: IsoDate): ResolvedDay {
     const o = this.optionsByDate().get(date);
     const options = o ? { date, toggles: o.toggles, planFrom: o.planFrom } : undefined;
-    return resolveDay(this.catalog(), { date, profile: this.dayProfile(), options });
+    return resolveDay(this.catalog(), { date, profile: this.dayProfile(), options, holidays: this.settings.settings().italianHolidays });
   }
 
   variants(date: IsoDate, slot: MealSlot): Variant[] {
@@ -128,6 +130,7 @@ export class DayStore {
       profile: this.dayProfile(),
       logs,
       options: this.optionsByDate().get(date),
+      holidays: this.settings.settings().italianHolidays,
     });
     return day.meals.find((m) => m.slot === slot);
   }
