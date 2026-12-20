@@ -52,6 +52,14 @@
   </div>
 
   <h3 class="variants-title">Varianti</h3>
+  <input
+    class="meal-search"
+    type="search"
+    placeholder="Cerca tra tutti i pasti (es. pollo, riso, salsicce…)"
+    [value]="query()"
+    (input)="query.set($any($event.target).value)"
+    aria-label="Cerca un pasto"
+  />
   <div class="sort" role="group" aria-label="Ordina le varianti">
     @for (s of sortModes; track s.id) {
       <button

@@ -320,3 +320,10 @@ p {
   font-size: 0.78rem;
   font-weight: 700;
 }
+
+.pickers .skip {
+  align-self: end;
+  min-height: 40px;
+  font-size: 0.85rem;
+  color: var(--warn);
+}

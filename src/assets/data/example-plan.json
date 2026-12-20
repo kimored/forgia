@@ -1360,6 +1360,21 @@
       "name": "Tisana al finocchio",
       "unit": "pz",
       "untracked": true
+    },
+    {
+      "id": "riso-soffiato-cioccolato",
+      "name": "Riso soffiato al cioccolato (Choco Rice Selex)",
+      "unit": "g",
+      "tags": [
+        "cereali"
+      ],
+      "nutrition": {
+        "kcal": 390,
+        "p": 6,
+        "c": 84,
+        "f": 3,
+        "sugar": 27
+      }
     }
   ],
   "meals": [
@@ -1368,14 +1383,14 @@
       "slots": [
         "colazione"
       ],
-      "title": "Latte e muesli",
+      "title": "Latte e riso soffiato al cioccolato",
       "portions": [
         {
           "food": "latte",
           "qty": 250
         },
         {
-          "food": "muesli",
+          "food": "riso-soffiato-cioccolato",
           "qty": 50
         },
         {
@@ -3366,6 +3381,29 @@
         {
           "food": "olio",
           "qty": 10
+        }
+      ],
+      "extra": true
+    },
+    {
+      "id": "col-muesli",
+      "slots": [
+        "colazione"
+      ],
+      "title": "Latte e muesli",
+      "portions": [
+        {
+          "food": "latte",
+          "qty": 250
+        },
+        {
+          "food": "muesli",
+          "qty": 50
+        },
+        {
+          "food": "banana",
+          "qty": 120,
+          "note": "1 banana"
         }
       ],
       "extra": true

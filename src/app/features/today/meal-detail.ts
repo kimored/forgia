@@ -4,6 +4,7 @@ import {
   computed,
   inject,
   input,
+  linkedSignal,
   output,
   signal,
 } from '@angular/core';
@@ -72,7 +73,10 @@ export class MealDetail {
     { id: 'piano', label: 'Come il piano' },
   ];
   protected readonly builderOpen = signal(false);
-  protected readonly outOpen = signal(false);
+  /** Pasto libero: si apre subito "Fuori / pronto" per inserire cosa si è mangiato. */
+  protected readonly outOpen = linkedSignal(() => this.meal().free);
+  /** Ricerca tra i pasti esistenti (titolo e ingredienti). */
+  protected readonly query = signal('');
 
   /** Valori del pasto attuale (con le grammature del giorno). */
   protected readonly macros = computed(() => portionsMacros(this.foodOf, this.meal().portions));
@@ -100,7 +104,18 @@ export class MealDetail {
     const ref = this.ref();
     const mode = this.sort();
     const current = this.meal().option?.id;
-    const items: Item[] = this.variants().map((v, i) => {
+    const q = norm(this.query());
+    // Con la ricerca: tutti i pasti del piano e i tuoi, anche quelli di altri momenti della giornata.
+    const slotIds = new Set(this.variants().map((v) => v.option.id));
+    const others: Variant[] = q
+      ? [...this.catalog().meals.values()]
+          .filter((o) => !slotIds.has(o.id))
+          .map((option) => ({ option, group: 'extra' as const, warnings: [] }))
+      : [];
+    const source = [...this.variants(), ...others].filter(
+      (v) => !q || q.split(' ').every((w) => norm(v.option.title + ' ' + portionsLine(this.catalog(), v.option.portions)).includes(w)),
+    );
+    const items: Item[] = source.map((v, i) => {
       const m = mealMacros(this.foodOf, v.option);
       return {
         v,
@@ -111,6 +126,9 @@ export class MealDetail {
         dist: macroDistance(m, ref, mode === 'piano' || mode === 'simili' ? 'bilanciato' : mode),
       };
     });
+    if (q) {
+      return items.length ? [{ label: `Risultati (${items.length})`, items: items.sort((a, b) => a.dist - b.dist) }] : [];
+    }
     if (mode === 'piano') {
       items.forEach((it) => {
         const label = GROUP_LABEL[it.v.group];
@@ -151,4 +169,8 @@ export class MealDetail {
     const season = this.catalog().seasonFor(parseIsoDate(this.date()).getMonth() + 1);
     return season ? season.fruits.join(', ') : null;
   });
+}
+
+function norm(s: string): string {
+  return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim();
 }

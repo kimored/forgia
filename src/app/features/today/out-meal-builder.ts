@@ -10,6 +10,7 @@ import {
 import { PlanService } from '../../core/data/plan.service';
 import {
   OUT_FOODS,
+  parseDescription,
   OUT_GROUPS,
   OUT_ITEMS,
   type OutGroup,
@@ -32,6 +33,18 @@ import type { MealSlot } from '../../core/models/plan';
         Scegli il piatto, oppure componi il panino dal pane in poi: le porzioni sono quelle tipiche. Con − e + scegli mezza
         porzione, doppia…
       </p>
+
+      <div class="describe">
+        <textarea #desc rows="2" placeholder="Scrivi cosa hai mangiato, es: bun con scottona, cheddar e bacon, mezza porzione di patatine, coca cola"
+                  aria-label="Descrivi il pasto"></textarea>
+        <button type="button" class="btn" (click)="describe(desc.value); desc.value = ''">✨ Riconosci</button>
+        @if (described(); as d) {
+          <p class="small">
+            @if (d.found) { ✓ Aggiunte {{ d.found }} voci: controlla le quantità sotto. }
+            @if (d.unknown.length) { <span class="warn">Non riconosciuto: {{ d.unknown.join(', ') }} (cercalo a mano).</span> }
+          </p>
+        }
+      </div>
 
       <input class="search" type="search" placeholder="Cerca (es. carbonara, uramaki, diavola…)" [value]="query()"
              (input)="query.set($any($event.target).value)" aria-label="Cerca un cibo" />
@@ -141,6 +154,9 @@ import type { MealSlot } from '../../core/models/plan';
       font-size: 0.8rem;
       margin: 0;
     }
+    .describe { display: grid; gap: 6px; }
+    .describe textarea { min-height: 60px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); color: inherit; padding: 8px 12px; font: inherit; font-size: 0.95rem; resize: vertical; }
+    .describe .btn { justify-self: start; }
     .search { min-height: 42px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); color: inherit; padding: 0 12px; font-size: 1rem; }
     .tabs {
       display: flex;
@@ -308,6 +324,18 @@ export class OutMealBuilder {
   protected readonly chosen = computed(() =>
     [...this.picks().entries()].map(([id, qty]) => ({ item: this.byId.get(id)!, qty })),
   );
+
+  protected readonly described = signal<{ found: number; unknown: string[] } | null>(null);
+
+  /** Descrizione libera → voci selezionate (si sommano a quelle già scelte). */
+  protected describe(text: string): void {
+    if (!text.trim()) return;
+    const r = parseDescription(text);
+    const next = new Map(this.picks());
+    for (const [id, q] of r.picks) next.set(id, (next.get(id) ?? 0) + q);
+    this.picks.set(next);
+    this.described.set({ found: r.picks.size, unknown: r.unknown });
+  }
 
   private set(id: string, q: number): void {
     const next = new Map(this.picks());

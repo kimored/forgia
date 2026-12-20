@@ -21,7 +21,6 @@ import { TimeChart, type TimeSeries } from '../../shared/ui/time-chart';
 import { StonksChart } from '../../shared/ui/stonks-chart';
 import { BottomSheet } from '../../shared/ui/bottom-sheet';
 import { PhotosCard } from './photos-card';
-import { BloatingCard } from './bloating-card';
 
 const MEASURES: { key: keyof Omit<MeasurementEntry, 'date'>; label: string }[] = [
   { key: 'waistCm', label: 'Girovita' },
@@ -42,7 +41,7 @@ const EXTRA_FIELDS: ScaleField[] = [
 
 @Component({
   selector: 'app-progress-page',
-  imports: [DatePipe, DecimalPipe, KeyValuePipe, TimeChart, StonksChart, BottomSheet, PhotosCard, BloatingCard],
+  imports: [DatePipe, DecimalPipe, KeyValuePipe, TimeChart, StonksChart, BottomSheet, PhotosCard],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './progress-page.html',
   styleUrl: './progress-page.scss',

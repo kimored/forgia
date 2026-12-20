@@ -116,7 +116,7 @@ describe('shoppingList', () => {
 
   it('con tutto a zero, ogni alimento del piano della settimana è da comprare', () => {
     const ids = new Set(shoppingList({ ...input(), days: 7 }).map((i) => i.productId));
-    expect(ids.has('muesli')).toBe(true);
+    expect(ids.has('riso-soffiato-cioccolato')).toBe(true);
     expect(ids.has('acqua')).toBe(false);
   });
 

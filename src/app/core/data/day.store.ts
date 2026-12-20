@@ -220,7 +220,7 @@ export class DayStore {
 
   // ---------- Spostamenti ----------
 
-  private defaultGym(date: IsoDate): boolean {
+  defaultGym(date: IsoDate): boolean {
     return isGymOn(date, this.profiles.effective().gymDays);
   }
 
@@ -235,6 +235,12 @@ export class DayStore {
     if (next.gym === undefined) delete next.gym;
     if (next.planFrom === undefined) delete next.planFrom;
     await db.dayOptions.put(next);
+  }
+
+  /** Salta (o ripristina) la palestra di un giorno, senza spostarla: sparisce anche lo shaker. */
+  async setGym(date: IsoDate, on: boolean): Promise<void> {
+    const current = (await db.dayOptions.get(date)) ?? { date };
+    await this.patchDay(date, on, current.planFrom ?? date);
   }
 
   /** Sposta l'allenamento (e quindi lo shaker del post) da un giorno a un altro. */
@@ -305,19 +311,6 @@ export class DayStore {
 
   addWater(date: IsoDate, ml: number): Promise<void> {
     return this.patchHabits(date, (h) => ({ ...h, waterMl: Math.max(0, (h.waterMl ?? 0) + ml) }));
-  }
-
-  /** Diario: gonfiore 0–5 (toccando di nuovo lo stesso valore si toglie). */
-  setBloating(date: IsoDate, value: number): Promise<void> {
-    return this.patchHabits(date, (h) => {
-      const next = { ...h, bloating: h.bloating === value ? undefined : value };
-      if (next.bloating === undefined) delete next.bloating;
-      return next;
-    });
-  }
-
-  setDayNote(date: IsoDate, note: string): Promise<void> {
-    return this.patchHabits(date, (h) => ({ ...h, note: note.trim() || undefined }));
   }
 
   toggleReminder(date: IsoDate, id: string): Promise<void> {

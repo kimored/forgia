@@ -34,7 +34,10 @@
 
 @if (!p) {
   <section class="card rest">
-    <h2>😌 Oggi riposo</h2>
+    <h2>😌 {{ skipped() ? 'Allenamento saltato' : isToday() ? 'Oggi riposo' : 'Giorno di riposo' }}</h2>
+    @if (skipped()) {
+      <p><button type="button" class="link" (click)="restoreWorkout()">Ripristina l'allenamento</button></p>
+    }
     @if (next(); as n) {
       <p>
         Prossima seduta: <strong>{{ n | date: 'EEEE d MMMM' }}</strong>.
@@ -119,6 +122,9 @@
               }
             </select>
           </label>
+        }
+        @if (store.gymOn()(date())) {
+          <button type="button" class="btn ghost skip" (click)="skipWorkout()">Salta questo allenamento</button>
         }
       </div>
     }
