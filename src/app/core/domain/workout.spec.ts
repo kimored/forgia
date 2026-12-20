@@ -5,6 +5,7 @@ import { addDays } from './dates';
 import {
   EXERCISES,
   sessionIndex,
+  bodyweightFixes,
   PROGRAM,
   exerciseImages,
   exerciseStats,
@@ -243,5 +244,18 @@ describe('cambio di fase registrato', () => {
     expect(mon?.phaseWeek).toBe(1);
     expect(mon?.template.id).toBe('A');
     expect(wed?.template.id).toBe('B');
+  });
+});
+
+describe('corpo libero: peso corporeo al posto della zavorra', () => {
+  it('le serie con kg ≈ peso diventano 0, le altre restano', () => {
+    const logs = [
+      { id: 1, sessionId: 1, date: '2026-11-26', exercise: 'trazioni', set: 3, kg: 74.2, reps: 5, at: '' },
+      { id: 2, sessionId: 1, date: '2026-11-26', exercise: 'trazioni', set: 1, kg: 0, reps: 5, at: '' },
+      { id: 3, sessionId: 1, date: '2026-11-26', exercise: 'trazioni', set: 4, kg: 10, reps: 5, at: '' },
+      { id: 4, sessionId: 1, date: '2026-11-26', exercise: 'lat-machine', set: 1, kg: 74, reps: 8, at: '' },
+    ];
+    const fixed = bodyweightFixes(logs, (id) => id === 'trazioni', [{ date: '2026-11-27', kg: 74.4 }]);
+    expect(fixed.map((l) => [l.id, l.kg])).toEqual([[1, 0]]);
   });
 });

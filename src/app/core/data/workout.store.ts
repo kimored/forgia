@@ -3,7 +3,9 @@ import { liveQuery } from 'dexie';
 import type { SetLog, WorkoutSession } from '../models/workout';
 import { mondayOf, today, type IsoDate } from '../domain/dates';
 import {
+  bodyweightFixes,
   historyOf,
+  isBodyweight,
   plannedSession,
   weeklyConsistency,
   type PlannedSession,
@@ -14,6 +16,7 @@ import { SettingsService } from './settings.service';
 import { ProgramService } from './program.service';
 import { ExerciseLibraryService } from './exercise-library.service';
 import { DayStore } from './day.store';
+import { KvService } from './kv.service';
 
 /** Sedute e serie registrate (IndexedDB → signals). */
 @Injectable({ providedIn: 'root' })
@@ -23,6 +26,7 @@ export class WorkoutStore {
   private readonly programs = inject(ProgramService);
   readonly library = inject(ExerciseLibraryService);
   private readonly days = inject(DayStore);
+  private readonly kv = inject(KvService);
   readonly gymOn = this.days.gymOn;
 
   readonly sessions = signal<WorkoutSession[]>([]);
@@ -31,6 +35,31 @@ export class WorkoutStore {
   constructor() {
     liveQuery(() => db.sessions.toArray()).subscribe((v) => this.sessions.set(v));
     liveQuery(() => db.sets.toArray()).subscribe((v) => this.sets.set(v));
+    void this.fixBodyweightOnce();
+  }
+
+  /**
+   * Una volta sola: le serie a corpo libero registrate con il proprio peso (es. trazioni a 74 kg)
+   * diventano 0 kg di zavorra, così storico e progressione sono coerenti.
+   */
+  private async fixBodyweightOnce(): Promise<void> {
+    const KEY = 'fix-bodyweight-1';
+    if (await this.kv.get<boolean>(KEY)) return;
+    const [logs, weights] = await Promise.all([db.sets.toArray(), db.weights.toArray()]);
+    const fixed = bodyweightFixes(
+      logs,
+      (id) => {
+        try {
+          return isBodyweight(this.library.lookup(id));
+        } catch {
+          return false;
+        }
+      },
+      weights,
+      this.profiles.effective().startWeightKg,
+    );
+    if (fixed.length) await db.sets.bulkPut(fixed);
+    await this.kv.set(KEY, true);
   }
 
   plan(

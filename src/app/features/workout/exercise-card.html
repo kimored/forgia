@@ -40,6 +40,9 @@
       coppia.
     </p>
   }
+  @if (bodyweight()) {
+    <p class="note">🤸 Corpo libero: nei kg metti solo la zavorra aggiunta (0 se senza), non il tuo peso.</p>
+  }
   @if (p.note) {
     <p class="note">{{ p.note }}</p>
   }
@@ -59,13 +62,13 @@
                 type="text"
                 inputmode="decimal"
                 [value]="fmt(r.kg)"
-                [placeholder]="hint()?.kg ? fmt(hint()!.kg) : 'kg'"
-                [attr.aria-label]="'Carico serie ' + r.n"
+                [placeholder]="bodyweight() ? '0' : hint()?.kg ? fmt(hint()!.kg) : 'kg'"
+                [attr.aria-label]="(bodyweight() ? 'Zavorra serie ' : 'Carico serie ') + r.n"
                 enterkeyhint="next"
                 (input)="setValue(r.n, 'kg', kg.value)"
                 (change)="saveEdit(r, kg, reps)"
               />
-              <span>kg</span>
+              <span>{{ bodyweight() ? '+kg' : 'kg' }}</span>
             </label>
           </div>
           <div class="field">

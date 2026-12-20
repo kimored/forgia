@@ -23,6 +23,11 @@ export function exercise(id: string): ExerciseInfo {
   return e;
 }
 
+/** Esercizio a corpo libero (curato o del catalogo con attrezzo "body only"). */
+export function isBodyweight(e: ExerciseInfo): boolean {
+  return !!e.bodyweight || e.equipment === 'body only';
+}
+
 export function exerciseImages(e: ExerciseInfo): string[] {
   return e.images ?? [`exercises/${e.db}/0.webp`, `exercises/${e.db}/1.webp`];
 }
@@ -307,4 +312,32 @@ export function weeklyConsistency(
     monday = addDays(monday, -7);
   }
   return { thisWeek, target, streak, days: weekDates(today) };
+}
+
+/**
+ * Corregge le serie a corpo libero registrate con il proprio peso al posto della zavorra:
+ * se i kg sono vicini (±4 kg) al peso di quel periodo, diventano 0. Restituisce le serie cambiate.
+ */
+export function bodyweightFixes(
+  logs: readonly SetLog[],
+  isBw: (exerciseId: string) => boolean,
+  weights: readonly { date: IsoDate; kg: number }[],
+  fallbackKg?: number,
+): SetLog[] {
+  const sorted = [...weights].sort((a, b) => a.date.localeCompare(b.date));
+  const bwOn = (date: IsoDate) => {
+    let best: { kg: number; gap: number } | null = null;
+    for (const w of sorted) {
+      const gap = Math.abs(daysBetween(w.date, date));
+      if (gap <= 21 && (!best || gap < best.gap)) best = { kg: w.kg, gap };
+    }
+    return best?.kg ?? fallbackKg;
+  };
+  return logs
+    .filter((l) => l.kg > 0 && isBw(l.exercise))
+    .filter((l) => {
+      const bw = bwOn(l.date);
+      return bw !== undefined && Math.abs(l.kg - bw) <= 4;
+    })
+    .map((l) => ({ ...l, kg: 0 }));
 }
