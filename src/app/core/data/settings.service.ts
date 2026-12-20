@@ -14,6 +14,8 @@ export interface AppSettings {
   phaseStarts?: { phaseId: string; date: string }[];
   /** Esercizi che nella palestra dell'utente non si possono fare (manca l'attrezzo). */
   unavailableExercises?: string[];
+  /** Calendario italiano: feste con pasti liberi (giorni rossi: pranzo e cena; vigilie: cena). */
+  italianHolidays: boolean;
   /** Suono e vibrazione a fine recupero. */
   restAlert: boolean;
   /** Notifiche locali (pasti, promemoria, fine recupero) mentre l'app è aperta. */
@@ -21,7 +23,8 @@ export interface AppSettings {
 }
 
 const KEY = 'settings';
-const DEFAULTS: AppSettings = { pantryAutoDeduct: true, alertDays: 3, otherLabel: 'Per chi cucina', restAlert: true, notifications: false };
+const DEFAULTS: AppSettings = {
+  italianHolidays: true, pantryAutoDeduct: true, alertDays: 3, otherLabel: 'Per chi cucina', restAlert: true, notifications: false };
 
 @Injectable({ providedIn: 'root' })
 export class SettingsService {

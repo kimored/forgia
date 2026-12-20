@@ -12,6 +12,9 @@
         @if (d.gym) {
           <span class="badge gym">🏋️ Palestra</span>
         }
+        @if (d.holiday; as h) {
+          <span class="badge holiday" [class.red]="h.red">🎉 {{ h.name }}</span>
+        }
         @if (hasFree()) {
           <span class="badge free">Libero</span>
         }
