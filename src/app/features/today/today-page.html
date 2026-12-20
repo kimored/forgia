@@ -80,12 +80,17 @@
                     />
                   }
                   @case ('gym') {
-                    <div class="card gym-card">
+                    <div class="card gym-card" [class.skipped]="e.skipped">
                       <span class="emoji" aria-hidden="true">🏋️</span>
                       <div>
-                        <strong>Palestra</strong>
+                        <strong>{{ e.skipped ? 'Palestra saltata' : 'Palestra' }}</strong>
                         <span class="muted num">{{ e.time }} – {{ e.end }}</span>
                       </div>
+                      @if (e.skipped) {
+                        <button type="button" class="btn ghost gym-btn" (click)="setGym(true)">Ripristina</button>
+                      } @else {
+                        <button type="button" class="btn ghost gym-btn" (click)="setGym(false)">Salta oggi</button>
+                      }
                     </div>
                   }
                   @case ('reminder') {
@@ -186,32 +191,6 @@
           }
         </section>
 
-        <section class="card diary">
-          <strong>Diario · gonfiore oggi</strong>
-          <div class="bloat" role="group" aria-label="Gonfiore da 0 a 5">
-            @for (n of [0, 1, 2, 3, 4, 5]; track n) {
-              <button
-                type="button"
-                class="b"
-                [class.on]="habits().bloating === n"
-                [attr.aria-pressed]="habits().bloating === n"
-                [style.--lv]="n"
-                (click)="store.setBloating(date(), n)"
-              >
-                {{ n }}
-              </button>
-            }
-          </div>
-          <span class="muted small">0 = per niente · 5 = molto. Serve a collegare cibi e gonfiore (vedi Progressi).</span>
-          <input
-            #dn
-            type="text"
-            class="note"
-            placeholder="Nota sulla giornata (es. pizza a cena, poca acqua…)"
-            [value]="habits().note ?? ''"
-            (change)="store.setDayNote(date(), dn.value)"
-          />
-        </section>
       </div>
     }
   </div>

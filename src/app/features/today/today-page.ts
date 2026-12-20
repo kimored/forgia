@@ -27,7 +27,7 @@ import { macrosLine, portionsMacros, proteinAdvice, sumMacros } from '../../core
 
 type Entry =
   | { kind: 'meal'; time: string; meal: ResolvedMeal }
-  | { kind: 'gym'; time: string; end: string }
+  | { kind: 'gym'; time: string; end: string; skipped: boolean }
   | { kind: 'reminder'; time: string; reminder: PersonalReminder; done: boolean };
 
 const SWIPE_MIN_PX = 70;
@@ -172,7 +172,10 @@ export class TodayPage {
         })),
       ...day.meals.map<Entry>((m) => ({ kind: 'meal', time: m.time, meal: m })),
     ];
-    if (day.gym) list.push({ kind: 'gym', time: p.times['palestra'] ?? '22:00', end: p.gymEnd });
+    const gymTime = p.times['palestra'] ?? '22:00';
+    if (day.gym) list.push({ kind: 'gym', time: gymTime, end: p.gymEnd, skipped: false });
+    // Palestra saltata: resta visibile per poterla ripristinare.
+    else if (this.store.defaultGym(day.date)) list.push({ kind: 'gym', time: gymTime, end: p.gymEnd, skipped: true });
     // A parità di orario la palestra viene prima del post-allenamento.
     return list.sort((a, b) => a.time.localeCompare(b.time) || (a.kind === 'gym' ? -1 : 1));
   });
@@ -273,6 +276,11 @@ export class TodayPage {
   }
 
   // ---------- Opzioni e abitudini ----------
+
+  protected async setGym(on: boolean): Promise<void> {
+    await this.store.setGym(this.date(), on);
+    this.flash(on ? 'Palestra ripristinata' : 'Palestra saltata: tolto anche lo shaker');
+  }
 
   protected toggleOption(id: string): void {
     void this.store.toggleOption(this.date(), id);

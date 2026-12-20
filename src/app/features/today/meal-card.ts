@@ -26,7 +26,11 @@ import { LongPress } from '../../shared/ui/long-press';
                    [label]="'Segna ' + meta().label.toLowerCase() + ' come fatto'" (toggle)="toggle.emit()" />
       </div>
 
-      @if (!m.free) {
+      @if (m.free) {
+        <button type="button" class="btn free-cta" (click)="$event.stopPropagation(); open.emit()">
+          ＋ Inserisci pasto libero
+        </button>
+      } @else {
         <ul class="portions">
           @for (p of portions(); track $index) {
             <li><span class="qty num">{{ p.qty }}</span> {{ p.name }}@if (p.note) {<span class="muted"> · {{ p.note }}</span>}</li>

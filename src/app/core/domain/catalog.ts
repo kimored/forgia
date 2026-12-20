@@ -12,6 +12,8 @@ import {
   type Weekday,
 } from '../models/plan';
 
+import { inferTags } from './infer-tags';
+
 export const EXAMPLE_PLAN = examplePlanJson as unknown as PlanDocument;
 
 /** Accesso tipizzato e indicizzato a un documento di piano. */
@@ -74,10 +76,23 @@ export class Catalog {
 
   /** Tag di un pasto: quelli dei cibi più quelli espliciti del pasto. */
   tagsOf(option: MealOption): Set<FoodTag> {
+    const cached = this.tagCache.get(option);
+    if (cached) return cached;
     const tags = new Set<FoodTag>(option.tags ?? []);
-    for (const p of option.portions) for (const t of this.foods.get(p.food)?.tags ?? []) tags.add(t);
+    // Pasti scritti dall'utente: le categorie si riconoscono anche dal nome ("salsa e salsicce").
+    if (option.custom) for (const t of inferTags(option.title)) tags.add(t);
+    for (const p of option.portions) {
+      const food = this.foods.get(p.food);
+      for (const t of food?.tags ?? []) tags.add(t);
+      // Alimenti propri o "fuori casa" senza categorie: si deducono dal nome.
+      if (food && !food.tags?.length && (food.custom || food.id.startsWith('fuori-'))) {
+        for (const t of inferTags(food.name)) tags.add(t);
+      }
+    }
+    this.tagCache.set(option, tags);
     return tags;
   }
+  private readonly tagCache = new WeakMap<MealOption, Set<FoodTag>>();
 
   hasTag(option: MealOption | null | undefined, tag: FoodTag): boolean {
     return !!option && this.tagsOf(option).has(tag);

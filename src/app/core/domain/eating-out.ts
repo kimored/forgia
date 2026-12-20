@@ -1,4 +1,5 @@
-import type { Food } from '../models/plan';
+import type { Food, FoodTag } from '../models/plan';
+import { inferTags, normText } from './infer-tags';
 
 /**
  * Cibi "fuori casa" (panini, fast food, pizzeria, bar) in porzioni tipiche: chi mangia fuori
@@ -257,10 +258,95 @@ export const OUT_ITEMS: OutItem[] = [
 ];
 
 /** I cibi fuori casa come Food (1 "pz" = 1 porzione tipica); non vanno in dispensa. */
-export const OUT_FOODS: Food[] = OUT_ITEMS.map((i) => ({
-  id: i.id,
-  name: i.name,
-  unit: 'pz',
-  untracked: true,
-  nutrition: { kcal: i.n[0], p: i.n[1], c: i.n[2], f: i.n[3], sugar: i.n[4] },
-}));
+export const OUT_FOODS: Food[] = OUT_ITEMS.map((i) => {
+  const tags = new Set<FoodTag>(inferTags(i.name));
+  // Le pizze rosse hanno il pomodoro anche se il nome non lo dice; il sushi è pesce.
+  if (i.group === 'pizza' && !/bianca|fritta|bordo|doppia/i.test(i.name)) tags.add('pomodoro');
+  if (i.group === 'sushi' && !/riso bianco|zuppa|soia|mochi|gyoza|edamame|involtini|yakisoba|ramen/i.test(i.name)) tags.add('pesce');
+  return {
+    id: i.id,
+    name: i.name,
+    unit: 'pz',
+    untracked: true,
+    tags: tags.size ? [...tags] : undefined,
+    nutrition: { kcal: i.n[0], p: i.n[1], c: i.n[2], f: i.n[3], sugar: i.n[4] },
+  };
+});
+
+// ---------- Descrizione a testo → voci ----------
+
+const STOP = new Set(
+  'con e ed di del della dello delle dei degli al alla alle allo ai agli il la le lo i gli un una uno ho mangiato bevuto preso presa da in per poi anche porzione porzioni piatto intera intero media medio tipo qualche po un po pure piu'.split(' '),
+);
+/** Parole comuni che non compaiono nei nomi delle voci. */
+const ALIASES: Record<string, string> = {
+  panino: 'fuori-rosetta',
+  panini: 'fuori-rosetta',
+  hamburger: 'fuori-hamburger',
+  burger: 'fuori-hamburger',
+  fritte: 'fuori-patatine',
+  coca: 'fuori-cola',
+  cocacola: 'fuori-cola',
+  fanta: 'fuori-aranciata',
+  birra: 'fuori-birra-media',
+  sushi: 'fuori-ayce',
+  pizza: 'fuori-margherita',
+  caffe: 'fuori-caffe',
+  gelato: 'fuori-gelato',
+  wurstel: 'fuori-wurstel',
+  frankfurter: 'fuori-wurstel',
+  maio: 'fuori-maionese',
+  maionese: 'fuori-maionese',
+};
+/** Parole troppo generiche per scegliere una voce da sole ("salsa" non è la salsa di soia). */
+const WEAK = new Set(['salsa', 'salse', 'sugo', 'crema', 'carne', 'pesce', 'verdure', 'verdura', 'formaggio', 'piccante', 'fritto', 'fritta', 'cotto']);
+const QTY: Record<string, number> = { mezza: 0.5, mezzo: 0.5, meta: 0.5, doppio: 2, doppia: 2, due: 2, tre: 3, quattro: 4 };
+
+const tokens = (s: string) =>
+  normText(s)
+    .split(' ')
+    .filter((t) => t && !STOP.has(t));
+const same = (a: string, b: string) => a === b || (a.length >= 4 && b.length >= 4 && a.slice(0, 5) === b.slice(0, 5));
+const itemTokens = new Map(OUT_ITEMS.map((i) => [i.id, tokens(i.name)]));
+
+export interface ParsedDescription {
+  picks: Map<string, number>;
+  unknown: string[];
+}
+
+/**
+ * Riconosce le voci "fuori casa" da una descrizione libera ("bun con scottona, cheddar e bacon,
+ * mezza porzione di patatine, coca cola"). Parole chiave e quantità semplici: gratis, offline.
+ */
+export function parseDescription(text: string): ParsedDescription {
+  const picks = new Map<string, number>();
+  const unknown: string[] = [];
+  for (const chunk of text.split(/[,;+\n]| poi /)) {
+    let left = tokens(chunk);
+    let qty = 1;
+    const q = left.find((t) => QTY[t] || /^\d+$/.test(t));
+    if (q) {
+      qty = QTY[q] ?? Math.min(6, Number(q));
+      left = left.filter((t) => t !== q);
+    }
+    while (left.length) {
+      let best: { id: string; used: string[]; score: number } | null = null;
+      for (const [id, name] of itemTokens) {
+        const used = left.filter((t) => name.some((n) => same(t, n)));
+        const alias = left.filter((t) => ALIASES[t] === id && !used.includes(t));
+        const all = [...used, ...alias];
+        if (!all.length || all.every((t) => WEAK.has(t))) continue;
+        const score = all.length + used.length / Math.max(1, name.length) / 2;
+        if (!best || score > best.score) best = { id, used: all, score };
+      }
+      if (!best) {
+        const rest = left.filter((t) => !WEAK.has(t));
+        if (rest.length) unknown.push(rest.join(' '));
+        break;
+      }
+      picks.set(best.id, (picks.get(best.id) ?? 0) + qty);
+      left = left.filter((t) => !best!.used.includes(t));
+    }
+  }
+  return { picks, unknown: unknown.filter(Boolean) };
+}

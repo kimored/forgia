@@ -347,6 +347,20 @@ export class WorkoutPage {
     void this.days.setWorkoutPlan(this.date(), {});
   }
 
+  /** Allenamento previsto dal profilo ma saltato per questa data. */
+  protected readonly skipped = computed(() => !this.store.gymOn()(this.date()) && this.days.defaultGym(this.date()));
+
+  /** Salta l'allenamento senza spostarlo (sparisce anche lo shaker del post-allenamento). */
+  protected async skipWorkout(): Promise<void> {
+    if (!confirm('Saltare questo allenamento? Verrà tolto anche lo shaker del post-allenamento.')) return;
+    await this.days.setGym(this.date(), false);
+    this.force.set(false);
+  }
+
+  protected restoreWorkout(): Promise<void> {
+    return this.days.setGym(this.date(), true);
+  }
+
   /** Sposta l'allenamento di oggi (con lo shaker) a un altro giorno. */
   protected async moveTo(target: IsoDate): Promise<void> {
     if (!target) return;
