@@ -1374,6 +1374,9 @@
         "c": 84,
         "f": 3,
         "sugar": 27
+      },
+      "household": {
+        "pugno": 10
       }
     }
   ],
@@ -1391,7 +1394,8 @@
         },
         {
           "food": "riso-soffiato-cioccolato",
-          "qty": 50
+          "qty": 45,
+          "measure": "4–5 pugni"
         },
         {
           "food": "banana",
