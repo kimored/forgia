@@ -587,5 +587,46 @@
       "exercise-lib/Face_Pull/0.webp",
       "exercise-lib/Face_Pull/1.webp"
     ]
+  },
+  {
+    "id": "leg-extension",
+    "name": "Leg extension",
+    "db": "Leg_Extensions",
+    "primary": [
+      "Quadricipiti"
+    ],
+    "secondary": [],
+    "compound": false,
+    "increment": 5,
+    "tips": [
+      "Schiena appoggiata, il rullo appena sopra le caviglie.",
+      "Estendi le gambe fino quasi a tenderle, fermati un attimo in alto.",
+      "Scendi lento, senza far sbattere il peso."
+    ],
+    "images": [
+      "exercise-lib/Leg_Extensions/0.webp",
+      "exercise-lib/Leg_Extensions/1.webp"
+    ]
+  },
+  {
+    "id": "dead-bug",
+    "name": "Dead bug",
+    "db": "Dead_Bug",
+    "primary": [
+      "Addominali"
+    ],
+    "secondary": [],
+    "compound": false,
+    "increment": 0,
+    "bodyweight": true,
+    "tips": [
+      "Sdraiato, braccia verso il soffitto, ginocchia a 90° sopra le anche.",
+      "Schiaccia la zona lombare a terra e tienila lì per tutta la serie.",
+      "Allunga braccio e gamba opposti lentamente, torna e cambia lato (ripetizioni per lato)."
+    ],
+    "images": [
+      "exercise-lib/Dead_Bug/0.webp",
+      "exercise-lib/Dead_Bug/1.webp"
+    ]
   }
 ]
