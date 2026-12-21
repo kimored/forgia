@@ -12,18 +12,28 @@ const HEAVY: RestRange = [150, 180];
 const MID: RestRange = [120, 150];
 const ACC: RestRange = [60, 90];
 
-const ex = (exercise: string, sets: number, reps: string, rest: RestRange, alternatives?: string[], note?: string): ProgramExercise => ({
+const ex = (
+  exercise: string,
+  sets: number,
+  reps: string,
+  rest: RestRange,
+  alternatives?: string[],
+  note?: string,
+  superset?: string,
+): ProgramExercise => ({
   exercise,
   sets,
   reps,
   rest,
   ...(alternatives?.length ? { alternatives } : {}),
   ...(note ? { note } : {}),
+  ...(superset ? { superset } : {}),
 });
+const CORE: RestRange = [45, 60];
 
 /**
- * Full body per la massa, 3 giorni: ogni muscolo 2–3 volte a settimana, ~20 serie a seduta
- * (60–70 minuti), multiarticolari pesanti in apertura, complementari dopo.
+ * Full body per la massa, 3 giorni: ogni muscolo 2–3 volte a settimana, ~22–25 serie a seduta
+ * (65–75 minuti), multiarticolari pesanti in apertura, complementari e core dopo.
  * Attrezzi: multipower al posto dello squat libero, niente hack squat, trazioni a corpo libero.
  */
 const FULL_BODY_MASSA: WorkoutProgram = {
@@ -33,14 +43,14 @@ const FULL_BODY_MASSA: WorkoutProgram = {
     'Complementari: fino a 0–1 ripetizioni dal cedimento, tecnica pulita.',
     'Progressione: quando tutte le serie arrivano al massimo delle ripetizioni, aumenta il carico (+2,5 kg bilanciere/multipower, +1–2 kg manubri, +5 kg leg press).',
     'Ogni 6 settimane una settimana di scarico: metà serie, stessi carichi.',
-    'Addominali: le 2 serie di crunch del riscaldamento bastano; aggiungine se vuoi a fine seduta.',
+    'Plank e dead bug a fine A e C: addome che tiene il bacino (utile se è in avanti). Se la seduta dura troppo, falli a casa nei giorni di riposo: 5 minuti.',
   ],
   phases: [
     {
       id: 'massa-fb',
       name: 'Full body massa',
       fromWeek: 1,
-      duration: '60–70 min',
+      duration: '65–75 min',
       deloadEvery: 6,
       rotation: ['A', 'B', 'C'],
       templates: [
@@ -52,8 +62,10 @@ const FULL_BODY_MASSA: WorkoutProgram = {
             ex('panca-piana', 4, '6-8', HEAVY, ['panca-manubri', 'chest-press']),
             ex('rematore', 4, '8-10', MID, ['pulley-basso']),
             ex('military-manubri', 3, '8-10', MID, ['shoulder-press']),
-            ex('leg-curl', 3, '10-12', ACC),
+            ex('leg-extension', 3, '10-12', ACC, ['leg-curl'], 'Più lavoro diretto sui quadricipiti.'),
             ex('curl-manubri', 3, '10-12', ACC, ['curl-martello']),
+            ex('plank', 2, '30-45', CORE, [], 'Nelle ripetizioni scrivi i secondi tenuti. Si può fare anche a casa nei giorni di riposo.'),
+            ex('dead-bug', 2, '8-10', CORE, [], 'Ripetizioni per lato, zona lombare sempre a terra.'),
           ],
         },
         {
@@ -78,6 +90,9 @@ const FULL_BODY_MASSA: WorkoutProgram = {
             ex('leg-curl', 3, '10-12', ACC),
             ex('polpacci', 3, '12-15', ACC),
             ex('curl-martello', 3, '10-12', ACC, ['curl-manubri']),
+            ex('french-press', 3, '10-12', ACC, ['pushdown', 'dip'], 'In superserie con plank e dead bug: recupero dopo il giro.', 'core'),
+            ex('plank', 3, '30-45', CORE, [], 'Secondi tenuti. Se la seduta si allunga, fallo a casa nei giorni di riposo.', 'core'),
+            ex('dead-bug', 3, '8-10', CORE, [], 'Ripetizioni per lato.', 'core'),
           ],
         },
       ],
@@ -89,7 +104,7 @@ export const PROGRAM_PRESETS: ProgramPreset[] = [
   {
     id: 'full-body-massa',
     title: 'Full body massa · 3 giorni',
-    hint: 'Ogni muscolo 2–3 volte a settimana, ~20 serie a seduta (60–70 min). Multipower, leg press, trazioni libere.',
+    hint: 'Ogni muscolo 2–3 volte a settimana, ~22–25 serie a seduta (65–75 min). Multipower, leg press, trazioni libere, core a fine A e C.',
     program: FULL_BODY_MASSA,
   },
 ];
