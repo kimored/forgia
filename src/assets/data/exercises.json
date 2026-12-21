@@ -564,5 +564,28 @@
       "exercise-lib/Smith_Machine_Squat/0.webp",
       "exercise-lib/Smith_Machine_Squat/1.webp"
     ]
+  },
+  {
+    "id": "face-pull",
+    "name": "Face pull ai cavi",
+    "db": "Face_Pull",
+    "primary": [
+      "Deltoidi posteriori"
+    ],
+    "secondary": [
+      "Trapezio",
+      "Cuffia dei rotatori"
+    ],
+    "compound": false,
+    "increment": 2.5,
+    "tips": [
+      "Corda all'altezza degli occhi, presa con i pollici verso di te.",
+      "Tira verso la fronte aprendo i gomiti in fuori e ruotando le mani indietro.",
+      "Carico leggero, movimento controllato: conta la contrazione dietro le spalle."
+    ],
+    "images": [
+      "exercise-lib/Face_Pull/0.webp",
+      "exercise-lib/Face_Pull/1.webp"
+    ]
   }
 ]
