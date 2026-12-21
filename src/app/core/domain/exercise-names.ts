@@ -188,3 +188,59 @@ export function italianExerciseName(name: string): string | null {
   // "Trazioni zavorrate/assistite" concordano al plurale; altri casi restano invariati.
   return [it, ...mods].join(' ').replace(/\s+/g, ' ');
 }
+
+/** Famiglia del movimento, come nella scelta del programma (spinta, tirata, gambe, core). */
+export type MovementFamily = 'spinta' | 'tirata' | 'gambe' | 'core';
+
+const FAMILY: Record<Movement, MovementFamily> = {
+  'spinta-orizzontale': 'spinta',
+  'spinta-verticale': 'spinta',
+  croci: 'spinta',
+  tricipiti: 'spinta',
+  'alzate-laterali': 'spinta',
+  'alzate-frontali': 'spinta',
+  'tirata-verticale': 'tirata',
+  'tirata-orizzontale': 'tirata',
+  pullover: 'tirata',
+  curl: 'tirata',
+  scrollate: 'tirata',
+  'alzate-posteriori': 'tirata',
+  squat: 'gambe',
+  affondi: 'gambe',
+  stacco: 'gambe',
+  glutei: 'gambe',
+  'leg-curl': 'gambe',
+  'leg-extension': 'gambe',
+  polpacci: 'gambe',
+  addominali: 'core',
+  lombari: 'core',
+};
+
+const SHORT: Partial<Record<Movement, string>> = {
+  'spinta-orizzontale': 'orizzontale',
+  'spinta-verticale': 'verticale',
+  'tirata-verticale': 'verticale',
+  'tirata-orizzontale': 'orizzontale',
+  croci: 'croci',
+  tricipiti: 'tricipiti',
+  'alzate-laterali': 'spalle',
+  'alzate-frontali': 'spalle',
+  'alzate-posteriori': 'deltoidi post.',
+  curl: 'bicipiti',
+  squat: 'quadricipiti',
+  affondi: 'affondi',
+  stacco: 'femorali e glutei',
+  glutei: 'glutei',
+  'leg-curl': 'femorali',
+  'leg-extension': 'quadricipiti',
+  polpacci: 'polpacci',
+};
+
+/** Etichetta breve per la seduta: "Spinta · orizzontale", "Gambe · femorali"… */
+export function movementLabel(movement: Movement | null): { family: MovementFamily; text: string } | null {
+  if (!movement) return null;
+  const family = FAMILY[movement];
+  const name = { spinta: 'Spinta', tirata: 'Tirata', gambe: 'Gambe', core: 'Core' }[family];
+  const short = SHORT[movement];
+  return { family, text: short ? `${name} · ${short}` : name };
+}

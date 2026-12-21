@@ -350,3 +350,20 @@ p {
     min-height: 28px;
   }
 }
+
+.mv {
+  display: inline-block;
+  margin-top: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  background: var(--surface-2);
+  color: var(--text-2);
+  &[data-family='spinta'] { color: #f59e0b; background: color-mix(in srgb, #f59e0b 14%, transparent); }
+  &[data-family='tirata'] { color: #38bdf8; background: color-mix(in srgb, #38bdf8 14%, transparent); }
+  &[data-family='gambe'] { color: var(--primary); background: color-mix(in srgb, var(--primary) 14%, transparent); }
+  &[data-family='core'] { color: #c084fc; background: color-mix(in srgb, #c084fc 14%, transparent); }
+}

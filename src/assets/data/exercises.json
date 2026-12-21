@@ -541,5 +541,51 @@
       "exercise-lib/Plank/1.webp"
     ],
     "bodyweight": true
+  },
+  {
+    "id": "squat-multipower",
+    "name": "Squat al multipower",
+    "db": "Smith_Machine_Squat",
+    "primary": [
+      "Quadricipiti"
+    ],
+    "secondary": [
+      "Glutei",
+      "Femorali"
+    ],
+    "compound": true,
+    "increment": 2.5,
+    "tips": [
+      "Sbarra sui trapezi, sgancia ruotando i polsi; i ganci di sicurezza poco sotto il punto più basso.",
+      "Piedi un po' avanti rispetto alla sbarra: busto più dritto, più lavoro sui quadricipiti e meno sulla schiena.",
+      "Scendi almeno con le cosce parallele al pavimento e risali spingendo con tutto il piede."
+    ],
+    "images": [
+      "exercise-lib/Smith_Machine_Squat/0.webp",
+      "exercise-lib/Smith_Machine_Squat/1.webp"
+    ]
+  },
+  {
+    "id": "face-pull",
+    "name": "Face pull ai cavi",
+    "db": "Face_Pull",
+    "primary": [
+      "Deltoidi posteriori"
+    ],
+    "secondary": [
+      "Trapezio",
+      "Cuffia dei rotatori"
+    ],
+    "compound": false,
+    "increment": 2.5,
+    "tips": [
+      "Corda all'altezza degli occhi, presa con i pollici verso di te.",
+      "Tira verso la fronte aprendo i gomiti in fuori e ruotando le mani indietro.",
+      "Carico leggero, movimento controllato: conta la contrazione dietro le spalle."
+    ],
+    "images": [
+      "exercise-lib/Face_Pull/0.webp",
+      "exercise-lib/Face_Pull/1.webp"
+    ]
   }
 ]

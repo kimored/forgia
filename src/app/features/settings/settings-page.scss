@@ -142,3 +142,14 @@ p {
 .small {
   font-size: 0.8rem;
 }
+
+.warmup-input {
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-2);
+  color: inherit;
+  padding: 8px 10px;
+  font: inherit;
+  font-size: 0.9rem;
+}

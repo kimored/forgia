@@ -4,6 +4,7 @@ import { ExerciseLibraryService } from '../../core/data/exercise-library.service
 import { ProgramService } from '../../core/data/program.service';
 import type { LibraryEntry } from '../../core/domain/exercise-library';
 import { exerciseImages } from '../../core/domain/workout';
+import { PROGRAM_PRESETS } from '../../core/domain/program-presets';
 import { generateProgram, GOALS, LEVELS, type Goal, type Level } from '../../core/domain/program-generator';
 import { ProfileService } from '../../core/data/profile.service';
 import type { ExerciseInfo, ProgramExercise, WorkoutProgram, WorkoutTemplate } from '../../core/models/workout';
@@ -42,6 +43,17 @@ export class ProgramEditorPage {
 
   protected generate(): void {
     this.doc.set(generateProgram({ goal: this.goal(), days: this.days(), level: this.level() }));
+    this.phaseIndex.set(0);
+    this.mode.set('edit');
+  }
+
+  protected readonly presets = PROGRAM_PRESETS;
+
+  /** Carica una scheda pronta nell'editor: si controlla e si salva al posto di quella attuale. */
+  protected usePreset(id: string): void {
+    const preset = PROGRAM_PRESETS.find((p) => p.id === id);
+    if (!preset) return;
+    this.doc.set(structuredClone(preset.program));
     this.phaseIndex.set(0);
     this.mode.set('edit');
   }

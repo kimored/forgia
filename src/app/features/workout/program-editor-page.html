@@ -14,6 +14,14 @@
         <strong>Creala per me</strong>
         <span class="muted">Rispondi a 3 domande e la preparo io</span>
       </button>
+      <h3 class="presets-title">Schede pronte</h3>
+      @for (pr of presets; track pr.id) {
+        <button type="button" class="big" (click)="usePreset(pr.id)">
+          <span class="emoji" aria-hidden="true">📋</span>
+          <strong>{{ pr.title }}</strong>
+          <span class="muted">{{ pr.hint }}</span>
+        </button>
+      }
       @if (!programs.isExample()) {
         <button type="button" class="btn ghost" (click)="mode.set('edit')">Annulla</button>
       }
@@ -90,7 +98,7 @@
     <div class="save">
       <button type="button" class="btn primary" [disabled]="empty()" (click)="save()">{{ saved() ? '✓ Salvata' : 'Salva la scheda' }}</button>
       @if (empty()) { <p class="muted small">Ogni giorno deve avere almeno un esercizio.</p> }
-      <button type="button" class="btn restart" (click)="mode.set('choose')">Ricomincia</button>
+      <button type="button" class="btn restart" (click)="mode.set('choose')">Ricomincia o schede pronte</button>
     </div>
   }
 }

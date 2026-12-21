@@ -8,6 +8,7 @@ import {
   output,
   signal,
 } from '@angular/core';
+import { movementLabel, movementOf, type Movement } from '../../core/domain/exercise-names';
 import { WorkoutStore } from '../../core/data/workout.store';
 import { exerciseImages, isBodyweight, suggestion, type PlannedExercise } from '../../core/domain/workout';
 import type { ExerciseInfo, WorkoutSession } from '../../core/models/workout';
@@ -60,6 +61,11 @@ export class ExerciseCard {
 
   /** Le due immagini dell'esecuzione si alternano: un'animazione leggera senza video. */
   protected readonly frame = signal(0);
+  /** Tipo di movimento (spinta, tirata, gambe, core), come nella scelta del programma. */
+  protected readonly movement = computed(() => {
+    const i = this.planned().info;
+    return movementLabel((i.movement as Movement | undefined) ?? movementOf(i.originalName ?? i.db.replace(/_/g, ' ')));
+  });
   protected readonly bodyweight = computed(() => isBodyweight(this.planned().info));
   protected readonly images = computed(() => exerciseImages(this.planned().info));
   protected readonly menuOpen = signal(false);
