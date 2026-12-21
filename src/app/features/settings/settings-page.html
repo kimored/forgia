@@ -102,6 +102,11 @@
     </div>
   }
   <div class="sub-list">
+    <strong>Riscaldamento (una voce per riga)</strong>
+    <textarea #wu class="warmup-input" rows="4" [value]="warmupText()" (change)="saveWarmup(wu.value)"></textarea>
+    <span class="muted small">Compare in cima a ogni seduta. Lascia vuoto per non mostrarlo.</span>
+  </div>
+  <div class="sub-list">
     <strong>Non disponibili nella mia palestra</strong>
     @for (u of unavailable(); track u.id) {
       <div class="sub-row">

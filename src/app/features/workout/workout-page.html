@@ -173,6 +173,28 @@
     }
   </section>
 
+  @if (warmup().length && !isFuture()) {
+    <section class="card warm">
+      <button type="button" class="warm-head" [attr.aria-expanded]="warmOpen()" (click)="warmOpen.set(!warmOpen())">
+        <strong>🔥 Riscaldamento</strong>
+        <span class="muted small">{{ warmChecked().size }}/{{ warmup().length }} · 5 minuti</span>
+      </button>
+      @if (warmOpen()) {
+        <ul>
+          @for (w of warmup(); track $index) {
+            <li>
+              <label>
+                <input type="checkbox" [checked]="warmChecked().has($index)" (change)="toggleWarm($index)" />
+                <span [class.done]="warmChecked().has($index)">{{ w }}</span>
+              </label>
+            </li>
+          }
+        </ul>
+        <a class="link small" routerLink="/impostazioni">Modifica in Impostazioni → Allenamento</a>
+      }
+    </section>
+  }
+
   <div class="list">
     @for (e of exercises(); track e.info.id + $index; let i = $index) {
       <app-exercise-card

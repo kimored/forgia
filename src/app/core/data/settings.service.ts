@@ -16,6 +16,8 @@ export interface AppSettings {
   unavailableExercises?: string[];
   /** Calendario italiano: feste con pasti liberi (giorni rossi: pranzo e cena; vigilie: cena). */
   italianHolidays: boolean;
+  /** Riscaldamento veloce mostrato in cima a ogni seduta (una voce per riga). */
+  warmup?: string[];
   /** Suono e vibrazione a fine recupero. */
   restAlert: boolean;
   /** Notifiche locali (pasti, promemoria, fine recupero) mentre l'app è aperta. */
@@ -23,6 +25,13 @@ export interface AppSettings {
 }
 
 const KEY = 'settings';
+/** Riscaldamento di default: veloce, per non partire a freddo. */
+export const DEFAULT_WARMUP = [
+  'Crunch: 2 serie al massimo',
+  'Sospensione alla sbarra per sciogliere spalle e schiena (20–30 s)',
+  'Trazioni: 1 serie al massimo',
+];
+
 const DEFAULTS: AppSettings = {
   italianHolidays: true, pantryAutoDeduct: true, alertDays: 3, otherLabel: 'Per chi cucina', restAlert: true, notifications: false };
 

@@ -4,7 +4,7 @@ import { RouterLink } from '@angular/router';
 import { InstallService } from '../../core/platform/install.service';
 import { StorageService } from '../../core/platform/storage.service';
 import { BackupService } from '../../core/data/backup.service';
-import { SettingsService } from '../../core/data/settings.service';
+import { DEFAULT_WARMUP, SettingsService } from '../../core/data/settings.service';
 import { PlanImportError, PlanService } from '../../core/data/plan.service';
 import { Icon } from '../../shared/ui/icon';
 import { NotificationService } from '../../core/platform/notification.service';
@@ -40,6 +40,12 @@ export class SettingsPage {
       .sort((a, b) => a.date.localeCompare(b.date))
       .map((x) => ({ ...x, name: this.phases().find((p) => p.id === x.phaseId)?.name ?? x.phaseId })),
   );
+
+  protected readonly warmupText = computed(() => (this.app.settings().warmup ?? DEFAULT_WARMUP).join('\n'));
+
+  protected saveWarmup(text: string): void {
+    void this.app.update({ warmup: text.split('\n').map((l) => l.trim()).filter(Boolean) });
+  }
 
   protected restoreExercise(id: string): void {
     void this.app.update({ unavailableExercises: (this.app.settings().unavailableExercises ?? []).filter((x) => x !== id) });

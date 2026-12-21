@@ -6,12 +6,13 @@ import {
   effect,
   inject,
   input,
+  linkedSignal,
   signal,
 } from '@angular/core';
 import { WorkoutTabs } from './workout-tabs';
 import { DatePipe } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
-import { SettingsService } from '../../core/data/settings.service';
+import { DEFAULT_WARMUP, SettingsService } from '../../core/data/settings.service';
 import { WorkoutStore } from '../../core/data/workout.store';
 import { addDays, parseIsoDate, today, weekDates, type IsoDate } from '../../core/domain/dates';
 import { DayStore } from '../../core/data/day.store';
@@ -345,6 +346,22 @@ export class WorkoutPage {
     if (!phaseId) return;
     await this.store.startPhase(phaseId, this.date());
     void this.days.setWorkoutPlan(this.date(), {});
+  }
+
+  // ---------- Riscaldamento ----------
+
+  protected readonly warmup = computed(() => this.settings.settings().warmup ?? DEFAULT_WARMUP);
+  private readonly warmDone = signal(new Map<string, Set<number>>());
+  protected readonly warmChecked = computed(() => this.warmDone().get(this.date()) ?? new Set<number>());
+  protected readonly warmOpen = linkedSignal(() => !this.session());
+
+  protected toggleWarm(i: number): void {
+    const map = new Map(this.warmDone());
+    const set = new Set(map.get(this.date()) ?? []);
+    if (set.has(i)) set.delete(i);
+    else set.add(i);
+    map.set(this.date(), set);
+    this.warmDone.set(map);
   }
 
   /** Allenamento previsto dal profilo ma saltato per questa data. */
