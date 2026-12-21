@@ -70,6 +70,8 @@ export interface WorkoutProgram {
   title: string;
   notes: string[];
   phases: Phase[];
+  /** Lunedì in cui è iniziata la scheda: le settimane (e gli scarichi) si contano da qui. */
+  startDate?: string;
 }
 
 /** Dati utente (IndexedDB). */

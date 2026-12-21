@@ -4,6 +4,7 @@ import { ExerciseLibraryService } from '../../core/data/exercise-library.service
 import { ProgramService } from '../../core/data/program.service';
 import type { LibraryEntry } from '../../core/domain/exercise-library';
 import { exerciseImages } from '../../core/domain/workout';
+import { mondayOf, today } from '../../core/domain/dates';
 import { PROGRAM_PRESETS } from '../../core/domain/program-presets';
 import { generateProgram, GOALS, LEVELS, type Goal, type Level } from '../../core/domain/program-generator';
 import { ProfileService } from '../../core/data/profile.service';
@@ -43,22 +44,27 @@ export class ProgramEditorPage {
 
   protected generate(): void {
     this.doc.set(generateProgram({ goal: this.goal(), days: this.days(), level: this.level() }));
+    this.fresh = true;
     this.phaseIndex.set(0);
     this.mode.set('edit');
   }
 
   protected readonly presets = PROGRAM_PRESETS;
+  /** Scheda nuova (creata, generata o pronta): al salvataggio le settimane ripartono da 1. */
+  private fresh = false;
 
   /** Carica una scheda pronta nell'editor: si controlla e si salva al posto di quella attuale. */
   protected usePreset(id: string): void {
     const preset = PROGRAM_PRESETS.find((p) => p.id === id);
     if (!preset) return;
     this.doc.set(structuredClone(preset.program));
+    this.fresh = true;
     this.phaseIndex.set(0);
     this.mode.set('edit');
   }
 
   protected startManual(): void {
+    this.fresh = true;
     this.doc.set({
       title: 'La mia scheda',
       notes: [],
@@ -215,7 +221,10 @@ export class ProgramEditorPage {
     phase.fromWeek = 1;
     delete phase.toWeek;
     phase.rotation = phase.templates.map((t) => t.id);
-    await this.programs.save({ ...this.doc(), phases: [phase] });
+    // Scheda nuova (o salvata prima che esistesse la data d'inizio): settimana 1 da questo lunedì.
+    const startDate = this.fresh || !this.doc().startDate ? mondayOf(today()) : this.doc().startDate;
+    await this.programs.save({ ...this.doc(), phases: [phase], startDate });
+    this.fresh = false;
     this.saved.set(true);
     setTimeout(() => void this.router.navigateByUrl('/allenamento'), 700);
   }

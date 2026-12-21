@@ -72,7 +72,8 @@ export class WorkoutStore {
     return plannedSession(
       date,
       {
-        startDate: p.startDate,
+        // Settimane contate dall'inizio della scheda; per il programma di esempio, dall'inizio del piano.
+        startDate: this.programs.program().startDate ?? p.startDate,
         gymDays: p.gymDays,
         gymOn: this.gymOn(),
         phaseOverride: this.settings.settings().workoutPhase || undefined,
