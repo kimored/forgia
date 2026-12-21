@@ -541,5 +541,28 @@
       "exercise-lib/Plank/1.webp"
     ],
     "bodyweight": true
+  },
+  {
+    "id": "squat-multipower",
+    "name": "Squat al multipower",
+    "db": "Smith_Machine_Squat",
+    "primary": [
+      "Quadricipiti"
+    ],
+    "secondary": [
+      "Glutei",
+      "Femorali"
+    ],
+    "compound": true,
+    "increment": 2.5,
+    "tips": [
+      "Sbarra sui trapezi, sgancia ruotando i polsi; i ganci di sicurezza poco sotto il punto più basso.",
+      "Piedi un po' avanti rispetto alla sbarra: busto più dritto, più lavoro sui quadricipiti e meno sulla schiena.",
+      "Scendi almeno con le cosce parallele al pavimento e risali spingendo con tutto il piede."
+    ],
+    "images": [
+      "exercise-lib/Smith_Machine_Squat/0.webp",
+      "exercise-lib/Smith_Machine_Squat/1.webp"
+    ]
   }
 ]

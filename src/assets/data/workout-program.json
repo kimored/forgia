@@ -145,12 +145,16 @@
           "name": "Full body A",
           "exercises": [
             {
-              "exercise": "squat",
+              "exercise": "leg-press",
               "sets": 4,
               "reps": "6-8",
               "rest": [
                 120,
                 180
+              ],
+              "alternatives": [
+                "squat-multipower",
+                "squat"
               ]
             },
             {
@@ -287,12 +291,17 @@
               ]
             },
             {
-              "exercise": "hack-squat",
+              "exercise": "squat-multipower",
               "sets": 3,
               "reps": "8-10",
               "rest": [
                 120,
                 180
+              ],
+              "alternatives": [
+                "squat",
+                "leg-press",
+                "hack-squat"
               ]
             },
             {

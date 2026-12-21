@@ -121,17 +121,17 @@ const log = (
 
 describe('progressione', () => {
   const a = plannedSession(at(5, 0), input)!; // squat 4×6-8
-  const squat = a.exercises[0];
+  const squat = a.exercises.find((e) => e.info.id === 'panca-piana')!;
 
   it('tutte le serie al massimo → +2,5 kg', () => {
     const last = historyOf(
-      log(1, '2026-12-14', 'squat', [
+      log(1, '2026-12-14', 'panca-piana', [
         [60, 8],
         [60, 8],
         [60, 8],
         [60, 8],
       ]),
-      'squat',
+      'panca-piana',
     )[0];
     const s = suggestion(squat, last)!;
     expect(s).toMatchObject({ kg: 62.5, reps: 6, increase: true });
@@ -140,13 +140,13 @@ describe('progressione', () => {
 
   it('non tutte al massimo → stesso carico, una ripetizione in più', () => {
     const last = historyOf(
-      log(1, '2026-12-14', 'squat', [
+      log(1, '2026-12-14', 'panca-piana', [
         [60, 8],
         [60, 7],
         [60, 6],
         [60, 6],
       ]),
-      'squat',
+      'panca-piana',
     )[0];
     expect(suggestion(squat, last)).toMatchObject({ kg: 60, reps: 7, increase: false });
   });
